@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Compare lung CT classification using topology, texture and a convolutional network. Explore grouped validation and held-out results.">
   <title>Lung CT · Method comparison</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="methods.css">
   <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="scan.css">
   <script defer src="results.js"></script>
   <script defer src="study.js"></script>
   <script defer src="methods.js"></script>
+  <script defer src="scan.js"></script>
 </head>
 <body>
   <main>
@@ -38,6 +41,60 @@
       </div>
       <svg class="terrain" viewBox="0 0 300 145" aria-hidden="true" id="contours"></svg>
     </div>
+    <section id="scan" aria-labelledby="scan-heading">
+      <div id="drop">
+        <div class="scan-label">
+          <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M2 12h20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <h2 id="scan-heading">Compare models on your CT</h2>
+            <p id="file-help">Drop a single 8-bit JPEG or PNG here · At least 512 × 512 · Up to 20 MB</p>
+          </div>
+        </div>
+        <div class="scan-actions">
+          <input type="file" id="file" accept="image/jpeg,image/png" aria-describedby="file-help" hidden>
+          <button type="button" id="reset" hidden>Clear</button>
+          <button type="button" id="choose">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="choose-label">Upload CT image</span>
+          </button>
+        </div>
+      </div>
+      <p id="scan-error" role="alert" hidden></p>
+      <div id="scan-view" hidden>
+        <figure>
+          <canvas id="preview" width="512" height="512" aria-label="Preprocessed whole CT slice"></canvas>
+          <figcaption><strong id="filename"></strong><span id="dimensions"></span></figcaption>
+        </figure>
+        <div class="scan-output">
+          <div class="scan-title">
+            <div><h3 id="scan-title" aria-live="polite">Analyzing image…</h3><p id="scan-progress" role="status"></p></div>
+            <select aria-label="Models to compare on this CT" id="scan-filter" hidden>
+              <option value="main">Main comparisons</option>
+              <option value="all">All 36 configurations</option>
+              <option value="project">Seven feature pipelines</option>
+              <option value="paper">Four paper representatives</option>
+              <option value="knn">K-nearest neighbors</option>
+              <option value="forest">Random Forest</option>
+              <option value="svm">SVM</option>
+              <option value="boost">XGBoost</option>
+            </select>
+          </div>
+          <progress id="loading" max="100" aria-label="Prediction progress"></progress>
+          <div id="predictions"></div>
+          <p id="caution" hidden>These class probabilities are uncalibrated model outputs. The models share training data. Agreement does not establish a diagnosis.</p>
+        </div>
+      </div>
+      <div class="scan-note">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg> Your image stays on this device. First use downloads 18 MB of model data.</span>
+        <strong>Research only · No clinical use</strong>
+      </div>
+    </section>
     <section id="methods" aria-label="Method comparison">
       <div class="method-head">
         <div class="method-tabs" role="group" aria-label="Comparison view">

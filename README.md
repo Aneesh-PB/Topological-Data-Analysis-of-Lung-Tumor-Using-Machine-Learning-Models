@@ -5,9 +5,19 @@ How much does persistent homology add to whole-slice texture features? This stud
 ## Explore the study
 
 - **[Executed notebook](Lung_CT_Method_Comparison.ipynb)** covers preprocessing, point clouds, cubical persistence, entropy, model training, grouped validation and held-out evaluation. Section 9B contains the complete ranking and confusion matrices.
-- **[Interactive comparison](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/)** runs on GitHub Pages. Select **Show → All 36 configurations** or **Prediction changes**. The CSV download contains aggregate test scores. The static page needs no Python installation or CT uploads.
+- **[Interactive comparison](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/)** runs on GitHub Pages. Use **Upload CT image** to preview one slice and compare predictions. The study tables below it also work without a scan. The CSV download contains aggregate test scores.
 
-For offline use, [download the comparison branch](https://github.com/Aneesh-PB/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/archive/refs/heads/codex/lung-ct-comparison.zip), extract it and open `docs/index.html` in a browser. Keep the files in `docs/` together. GitHub Pages serves that folder directly from the `codex/lung-ct-comparison` branch.
+## Compare a CT slice
+
+Select or drag in an opaque, single-frame 8-bit JPEG or PNG, at least 512 pixels on both sides, up to 16 megapixels and 20 MiB. DICOM and volumetric files are unsupported. Use an exported whole CT slice. The quality checks screen resolution, contrast, noise, blur and missing signal. They cannot confirm an image is a lung CT.
+
+The page runs preprocessing and inference inside a browser worker. Image pixels, filenames and predictions stay on the device. The first analysis fetches an approximately 18 MB bundle from GitHub Pages. The preview shows the normalized whole slice. Choose **All 36 configurations** to see every model’s predicted class and probability for benign, malignant and normal. The main view shows nine comparisons. **Cancel** stops the computation and **Clear** removes the image and results.
+
+Scores are uncalibrated. Models share data and can agree on an incorrect prediction. Browser image decoding and numerical rounding can differ across platforms. This is a research demonstration with no clinical use.
+
+The JavaScript inference engine matched the Python class predictions for all 6,948 model–image pairs on the 193 held-out images using the same decoded pixels. The largest absolute probability difference was below 0.000002. This checks numerical agreement with the research pipeline. To repeat the check after running the notebook and exporting the browser bundle, install Node.js and run `python tests/verify_browser.py`.
+
+For local use, [download the comparison branch](https://github.com/Aneesh-PB/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/archive/refs/heads/codex/lung-ct-comparison.zip) and run `python -m http.server 8010 --bind 127.0.0.1 --directory docs` from its root. Open [localhost](http://127.0.0.1:8010/) in a current browser. Opening `docs/index.html` directly supports the aggregate tables only. GitHub Pages serves `docs/` from `codex/lung-ct-comparison`.
 
 ## Results on the same 193 images
 
@@ -54,4 +64,8 @@ Images/
 
 Select **Restart Kernel and Run All Cells**. The first run extracts features and trains the CNN. Later runs reuse matching caches. Hardware and numerical library differences can affect the CNN. The helper modules in `lung_tda/` must stay alongside the notebook. Section 11 refreshes `docs/results.js` from the aggregate report.
 
-Keep the source scans, filenames, hashes, fitted models, private predictions and caches local. Leave `SHOW_EXAMPLES = False` in public copies and check saved outputs before publishing. Only the executed notebook, helper code and aggregate dashboard are provided.
+### Browser model data
+
+The public `docs/models-v1.bin` file contains training descriptors and class labels for the 760 development examples required by nearest-neighbor prediction, scaling parameters, feature weights, tree and SVM parameters, and CNN weights. It excludes scans, names, file paths, hashes, test labels and per-image test predictions. **Derived training records are publicly downloadable.** Check permission to share these data before publishing a new bundle.
+
+To refresh the bundle after running Section 11, execute the optional export shown at the end of the notebook. The JavaScript implementation expects the saved feature definitions, point limits and 12-pixel cutoff. Keep original scans, Python model files, private predictions and caches local. Leave `SHOW_EXAMPLES = False` in public copies and check saved outputs before publishing.

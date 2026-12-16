@@ -1,0 +1,65 @@
+#scan {border:1px solid #b8cfc4; background:white; border-radius:14px; overflow:hidden; margin-bottom:22px; scroll-margin-top:16px}
+#scan h2 {font-size:1.14rem; line-height:1.35; letter-spacing:-.025em; margin:0 0 4px}
+#scan h3 {font-size:1.05rem; letter-spacing:-.015em; margin:0}
+#scan p, #scan figcaption {font-size:.85rem; color:var(--muted)}
+#drop, .scan-title, .scan-label, .scan-actions, .scan-note, .scan-note span, #choose {display:flex; align-items:center; gap:12px}
+#drop, .scan-title, .scan-note {justify-content:space-between; flex-wrap:wrap}
+#drop {padding:20px 24px; background:#f3f9f5}
+#drop.drag {background:#dcf1e3; outline:2px dashed #307c66; outline-offset:-5px}
+.scan-label>svg {color:var(--teal); flex-shrink:0; margin-right:3px}
+#choose, #reset, #scan-filter {font-size:.88rem; font-weight:600; border-radius:7px; border:1px solid #c1d1c7; padding:10px 15px; background:white; color:var(--ink)}
+#choose {background:#154d41; border-color:#154d41; color:white; justify-content:center; gap:9px}
+#choose:hover {background:#0b3b32}
+#reset:hover {background:#eef4ef}
+#scan-filter {padding:7px; font:inherit; font-size:.85rem; max-width:100%}
+.scan-note {padding:11px 24px; font-size:.8rem; border-top:1px solid #dce8e0; color:var(--muted); gap:6px 14px}
+.scan-note span {gap:6px}
+.scan-note svg {flex-shrink:0}
+.scan-note strong {font-weight:600}
+#scan-view {display:grid; grid-template-columns:minmax(220px,30%) minmax(0,1fr); gap:24px; padding:24px; align-items:start}
+#scan figure {margin:0; min-width:0}
+#preview {display:block; width:100%; height:auto; border-radius:8px; background:#101915; aspect-ratio:1}
+#scan figcaption {margin-top:8px; display:grid; overflow-wrap:anywhere; gap:2px}
+#filename {color:var(--ink)}
+#scan #scan-error {color:#882f12; background:#fff0e6; padding:14px 24px; font-weight:550}
+#scan progress {width:100%; height:9px; margin-top:22px; accent-color:var(--teal)}
+#scan #scan-progress {margin-top:4px}
+#predictions:not(:empty) {margin:14px 0 12px}
+#predictions table {width:100%; border-collapse:collapse; font-size:.85rem; text-align:left; font-variant-numeric:tabular-nums}
+#predictions :is(th,td) {padding:10px 8px; border-bottom:1px solid var(--line)}
+#predictions thead th {font-size:.78rem; color:var(--muted); font-weight:600; background:#f3f6f2}
+#predictions tbody th {width:30%; font-weight:600}
+#predictions small {display:block; color:var(--muted); font-size:.76rem; font-weight:400}
+#predictions :is(th,td):nth-child(n+3) {text-align:right; width:17%}
+#predictions td:nth-child(2) {font-weight:650}
+#predictions .winning {color:#145944; font-weight:700}
+#predictions .meter {display:block; margin-top:4px; background:#ebefeb; height:4px; border-radius:4px; overflow:hidden}
+#predictions .meter i {display:block; background:#8ba99e; height:100%}
+#predictions .winning i {background:#1c8067}
+#scan #caution {font-size:.8rem}
+#scan-view:has(#loading:not([hidden])) figure {max-width:300px}
+@media (max-width:960px) {
+  #scan-view {grid-template-columns:1fr; gap:16px}
+  #scan figure {display:flex; align-items:center; gap:15px}
+  #preview {width:36%; max-width:220px}
+}
+@media (max-width:680px) {
+  #drop, #scan-view {padding:15px}
+  #scan h2 {font-size:1.05rem}
+  .scan-label {align-items:flex-start; gap:8px}
+  .scan-label>svg {width:21px}
+  .scan-actions {width:100%}
+  #choose {flex:1}
+  .scan-note {padding:12px 15px}
+  .scan-note span {align-items:flex-start}
+  .scan-note svg {margin-top:2px}
+  #scan figure {flex-direction:column; align-items:stretch; gap:4px}
+  #preview {width:100%; margin:auto; max-width:310px}
+  #predictions :is(table,tbody) {display:block}
+  #predictions thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  #predictions tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:12px}
+  #predictions tbody tr>:is(td,th):nth-child(n) {width:auto; padding:7px 5px; text-align:left}
+  #predictions tbody th {grid-column:span 2; background:#f2f6f2}
+  #predictions tbody tr>td:nth-child(2) {background:#f2f6f2; text-align:right; align-content:center}
+  #predictions tbody td:nth-child(n+3)::before {display:block; content:attr(data-label); color:var(--muted); font-size:.74rem; font-weight:400}
+}

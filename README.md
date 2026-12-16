@@ -1,0 +1,57 @@
+# Lung CT classification with topology and texture
+
+How much does persistent homology add to whole-slice texture features? This study compares 36 classifiers and feature configurations for benign, malignant and normal CT slices. The optimized hybrid led the five-way grouped development comparison. Texture alone scored highest on the shared test set.
+
+## Explore the study
+
+- **[Executed notebook](Lung_CT_Method_Comparison.ipynb)** covers preprocessing, point clouds, cubical persistence, entropy, model training, grouped validation and held-out evaluation. Section 9B contains the complete ranking and confusion matrices.
+- **[Interactive comparison](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/)** runs on GitHub Pages. Select **Show → All 36 configurations** or **Prediction changes**. The CSV download contains aggregate test scores. The static page needs no Python installation or CT uploads.
+
+For offline use, [download the comparison branch](https://github.com/Aneesh-PB/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/archive/refs/heads/codex/lung-ct-comparison.zip), extract it and open `docs/index.html` in a browser. Keep the files in `docs/` together. GitHub Pages serves that folder directly from the `codex/lung-ct-comparison` branch.
+
+## Results on the same 193 images
+
+| Method | Correct | Accuracy | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| Texture alone | 189 | 97.93% | 96.41% |
+| Original hybrid | 187 | 96.89% | 94.38% |
+| Optimized hybrid | 186 | 96.37% | 93.11% |
+| Selection only | 186 | 96.37% | 92.88% |
+| Weighting only | 185 | 95.85% | 92.46% |
+| Cubical TDA + texture | 184 | 95.34% | 91.48% |
+| Layer-wise entropy, 1,000 points, KNN | 184 | 95.34% | 91.48% |
+| CNN | 184 | 95.34% | 90.89% |
+| Grid Ripser + texture | 175 | 90.67% | 82.35% |
+
+The original hybrid joins 30 texture, 96 cubical and 512 layer-wise features. Grouped development validation selected 30 texture, 16 cubical and 32 layer-wise features for the optimized model. The respective weights on mean squared distances were 1, 2 and 0.5. Switching from the original hybrid fixed three errors and introduced four. Switching from texture alone fixed one error and introduced four.
+
+## Evaluation design
+
+- The source set contained 1,073 images. An initial split grouped identical decoded images. Screening excluded 120 files, leaving 760 development images and 193 test images. The latter contained 186 distinct slices, including repeated files in the reported scores.
+- Normalized, quality-screened 512 × 512 whole slices retain the background. The CNN uses a 100 × 100 copy. Layer-wise Vietoris–Rips persistence uses a 12-pixel cutoff and five point limits. The seven project pipelines use distance-weighted 3-NN.
+- Three outer folds and three inner folds evaluated the tuning procedure. Final settings used only development data. Macro-F1 gives each class equal weight. In the exported CSV, `corrected`, `regressed` and `both_wrong` count changed decisions when switching from the listed method to the optimized hybrid.
+- This is exploratory, image-level research. The same test set informed earlier comparisons. Without patient identifiers, slices from a patient may occur in multiple partitions. Clinical use would require independent patient-level validation.
+
+The paper-style models adapt [Jose et al. (2026), *Layer-Wise Persistent Entropy of CT Scan Point Clouds for Lung Tumor Classification*](https://doi.org/10.3390/appliedmath6060095). The **Published results** tab displays the authors’ figures separately because preprocessing, cohort, sampling and metric definitions differ.
+
+## Reproduce the analysis
+
+Use Python 3.12 and run the following commands from the repository root, with a fresh virtual environment activated.
+
+```sh
+python -m pip install -r requirements.txt
+python -m jupyter lab Lung_CT_Method_Comparison.ipynb
+```
+
+To rerun, supply the original exported images locally in the following layout. The code accepts `Benign cases` as an alternative spelling. Reproducing the saved split requires the original image collection and file ordering.
+
+```text
+Images/
+  Bengin cases/
+  Malignant cases/
+  Normal cases/
+```
+
+Select **Restart Kernel and Run All Cells**. The first run extracts features and trains the CNN. Later runs reuse matching caches. Hardware and numerical library differences can affect the CNN. The helper modules in `lung_tda/` must stay alongside the notebook. Section 11 refreshes `docs/results.js` from the aggregate report.
+
+Keep the source scans, filenames, hashes, fitted models, private predictions and caches local. Leave `SHOW_EXAMPLES = False` in public copies and check saved outputs before publishing. Only the executed notebook, helper code and aggregate dashboard are provided.

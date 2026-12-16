@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare lung CT classification using topology, texture and a convolutional network. Explore grouped validation and held-out results.">
+  <title>Lung CT · Method comparison</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="methods.css">
+  <link rel="stylesheet" href="study.css">
+  <script defer src="results.js"></script>
+  <script defer src="study.js"></script>
+  <script defer src="methods.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="identity">
+        <svg width="31" height="31" viewBox="0 0 36 36" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
+            <path d="m3 13 15-9 15 9-15 9zM3 19l15 9 15-9M3 25l15 9 15-9"/>
+          </g>
+        </svg>
+        <b>Topology &amp; texture</b>
+      </div>
+      <button id="download" type="button" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Results CSV
+      </button>
+    </header>
+    <div class="intro">
+      <div>
+        <p class="tag">Whole-slice study &nbsp; / &nbsp; 512 × 512</p>
+        <h1>Lung CT classification</h1>
+        <p id="overview">Comparing topology, texture and a convolutional network across three classes.</p>
+      </div>
+      <svg class="terrain" viewBox="0 0 300 145" aria-hidden="true" id="contours"></svg>
+    </div>
+    <section id="methods" aria-label="Method comparison">
+      <div class="method-head">
+        <div class="method-tabs" role="group" aria-label="Comparison view">
+          <button data-view="local" aria-pressed="true">Held-out results</button>
+          <button id="hybrid" data-view="hybrid" aria-pressed="false">Hybrid vs texture</button>
+          <button id="tuning" data-view="tuning" aria-pressed="false">Feature tuning</button>
+          <button data-view="folds" aria-pressed="false">Sampling CV</button>
+          <button data-view="paper" aria-pressed="false">Published results</button>
+        </div>
+      </div>
+      <div class="method-body">
+        <div class="method-info">
+          <div><h3 id="method-heading" aria-live="polite">Loading comparison…</h3><p id="method-summary"></p></div>
+          <label id="method-filter" hidden>Show
+            <select id="method-choice" aria-label="Configurations to show"></select>
+          </label>
+        </div>
+        <div id="method-table" role="region" aria-labelledby="method-heading" tabindex="0"></div>
+        <div id="hybrid-detail" hidden></div>
+        <p id="method-note"></p>
+        <noscript>This comparison needs JavaScript. The notebook also contains the complete tables.</noscript>
+      </div>
+      <div class="method-foot">
+        <span>Exploratory research only · Image-level evaluation</span>
+        <a href="https://doi.org/10.3390/appliedmath6060095" target="_blank" rel="noopener noreferrer">Jose et al. · AppliedMath 2026 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

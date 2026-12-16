@@ -15,9 +15,26 @@ from lung_tda.paper_study import read_rows
 from lung_tda.preprocessing import read_image
 
 
+def verify_samples(audit):
+    """Check public examples against the private split without exporting the manifest."""
+    from hashlib import sha256
+
+    folder = ROOT / "docs/samples"
+    assert {p.name for p in folder.iterdir()} == {f"{label}.jpg" for label in LABELS}
+    for label in LABELS:
+        pixels = read_image(folder / f"{label}.jpg")
+        assert pixels.shape == (512, 512)
+        digest = sha256(pixels.tobytes()).hexdigest()
+        matches = [row for row in audit if row["pixel_hash"] == digest]
+        assert matches and all(row["label"] == label and row["status"] == "accepted"
+                               and row["split"] == "test" for row in matches), label
+
+
 def verify():
     out = ROOT / "runs/paper_comparison"
-    rows = [r for r in read_rows(out / "audit.csv") if r["status"] == "accepted" and r["split"] == "test"]
+    audit = read_rows(out / "audit.csv")
+    verify_samples(audit)
+    rows = [r for r in audit if r["status"] == "accepted" and r["split"] == "test"]
     expected = {}
     for r in read_rows(out / "holdout_predictions.csv"):
         key = r["method"] + "|" + r["classifier"]

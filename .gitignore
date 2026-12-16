@@ -5,6 +5,9 @@ data/
 cache/
 runs/
 *.jpg
+!/docs/samples/benign.jpg
+!/docs/samples/malignant.jpg
+!/docs/samples/normal.jpg
 *.jpeg
 *.tif
 *.tiff

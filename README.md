@@ -9,6 +9,14 @@ How much does persistent homology add to whole-slice texture features? This stud
 
 ## Compare a CT slice
 
+Select **Benign**, **Malignant** or **Normal** under [Try a sample](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#samples) to run the models without a file. Each example uses the same preprocessing, feature extraction and inference as an upload. The dataset label appears below the preview with the number of displayed predictions that match it. Changing the filter updates that count. These examples illustrate individual decisions and cannot estimate performance.
+
+The three 512 × 512 JPEGs in `docs/samples/` come from the quality-screened test partition. They use the project's background-processed versions of the IQ-OTH/NCCD images. We renamed the copies and preserved their pixels. The model worker receives pixels and image dimensions only.
+
+**Sample attribution.** Hamdalla Alyasriy and Muayed AL-Huseiny, [The IQ-OTH/NCCD lung cancer dataset, version 4](https://doi.org/10.17632/bhmdr45bh2.4), Mendeley Data, 2023. The examples are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Related studies include [Al-Yasriy et al. (2020)](https://doi.org/10.1088/1757-899X/928/2/022035) and [Kareem et al. (2021)](https://doi.org/10.11591/ijeecs.v21.i3.pp1731-1738).
+
+### Use your own export
+
 Select or drag in an opaque, single-frame 8-bit JPEG or PNG, at least 512 pixels on both sides, up to 16 megapixels and 20 MiB. DICOM and volumetric files are unsupported. Use an exported whole CT slice. The quality checks screen resolution, contrast, noise, blur and missing signal. They cannot confirm an image is a lung CT.
 
 The page runs preprocessing and inference inside a browser worker. Image pixels, filenames and predictions stay on the device. The first analysis fetches an approximately 18 MB bundle from GitHub Pages. The preview shows the normalized whole slice. Choose **All 36 configurations** to see every model’s predicted class and probability for benign, malignant and normal. The main view shows nine comparisons. **Cancel** stops the computation and **Clear** removes the image and results.

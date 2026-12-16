@@ -9,11 +9,11 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="methods.css">
   <link rel="stylesheet" href="study.css">
-  <link rel="stylesheet" href="scan.css">
+  <link rel="stylesheet" href="scan.css?v=2">
   <script defer src="results.js"></script>
   <script defer src="study.js"></script>
   <script defer src="methods.js"></script>
-  <script defer src="scan.js"></script>
+  <script defer src="scan.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -48,7 +48,7 @@
             <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M2 12h20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <div>
-            <h2 id="scan-heading">Compare models on your CT</h2>
+            <h2 id="scan-heading">Compare models on a CT slice</h2>
             <p id="file-help">Drop a single 8-bit JPEG or PNG here · At least 512 × 512 · Up to 20 MB</p>
           </div>
         </div>
@@ -63,11 +63,35 @@
           </button>
         </div>
       </div>
+      <div id="samples" role="group" aria-labelledby="sample-heading">
+        <div class="sample-intro">
+          <h3 id="sample-heading">Try a sample</h3>
+          <p>Choose a labeled test slice to run the models.</p>
+        </div>
+        <div class="sample-list">
+          <button type="button" data-sample="Benign" aria-pressed="false" aria-label="Run models on the benign sample">
+            <img src="samples/benign.jpg" width="56" height="56" alt="" draggable="false">
+            <span>Benign</span>
+          </button>
+          <button type="button" data-sample="Malignant" aria-pressed="false" aria-label="Run models on the malignant sample">
+            <img src="samples/malignant.jpg" width="56" height="56" alt="" draggable="false">
+            <span>Malignant</span>
+          </button>
+          <button type="button" data-sample="Normal" aria-pressed="false" aria-label="Run models on the normal sample">
+            <img src="samples/normal.jpg" width="56" height="56" alt="" draggable="false">
+            <span>Normal</span>
+          </button>
+        </div>
+      </div>
       <p id="scan-error" role="alert" hidden></p>
       <div id="scan-view" hidden>
         <figure>
           <canvas id="preview" width="512" height="512" aria-label="Preprocessed whole CT slice"></canvas>
-          <figcaption><strong id="filename"></strong><span id="dimensions"></span></figcaption>
+          <figcaption>
+            <strong id="filename"></strong>
+            <span id="dimensions"></span>
+            <span id="sample-score" hidden></span>
+          </figcaption>
         </figure>
         <div class="scan-output">
           <div class="scan-title">
@@ -93,6 +117,7 @@
           <path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         </svg> Your image stays on this device. First use downloads 18 MB of model data.</span>
         <strong>Research only · No clinical use</strong>
+        <span class="sample-credit">Sample slices adapted from <a href="https://doi.org/10.17632/bhmdr45bh2.4" target="_blank" rel="noopener noreferrer">IQ-OTH/NCCD</a> by H. Alyasriy and M. AL-Huseiny · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
       </div>
     </section>
     <section id="methods" aria-label="Method comparison">

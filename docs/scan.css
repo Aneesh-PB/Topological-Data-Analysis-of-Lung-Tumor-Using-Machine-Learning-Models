@@ -6,6 +6,23 @@
 #drop, .scan-title, .scan-note {justify-content:space-between; flex-wrap:wrap}
 #drop {padding:20px 24px; background:#f3f9f5}
 #drop.drag {background:#dcf1e3; outline:2px dashed #307c66; outline-offset:-5px}
+#samples {display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 24px; border-top:1px solid var(--line)}
+#scan #sample-heading {font-size:1rem; margin-bottom:2px}
+.sample-list {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:min(59%,615px)}
+.sample-list button {display:flex; align-items:center; gap:12px; padding:6px 12px 6px 6px; border:1px solid #cddad2; border-radius:9px; background:white; font-size:.89rem; font-weight:600}
+.sample-list img {border-radius:5px; object-fit:contain; background:#111}
+.sample-list button::after {content:""; width:7px; height:7px; margin-left:auto; border:solid #517264; border-width:1.6px 1.6px 0 0; transform:rotate(45deg)}
+.sample-list button:hover {border-color:var(--teal); background:#f6faf7}
+.sample-list button[aria-pressed=true] {background:#ecf6ef; border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); color:#134a39}
+.sample-list button[aria-pressed=true]::after {width:6px; height:11px; border-width:0 2px 2px 0; border-color:var(--teal); margin-top:-4px}
+#scan #sample-score {margin-top:7px; padding:9px 11px; font-weight:600; color:#215742; background:#edf5f0; border-radius:6px}
+#samples:has([aria-pressed=true]) {border-bottom:1px solid var(--line)}
+.scan-note .sample-credit {display:block; width:100%; font-size:.76rem}
+.sample-credit a {color:var(--teal); text-underline-offset:2px}
+@media(max-width:1050px){
+  #samples {display:grid; gap:11px}
+  .sample-list {width:100%}
+}
 .scan-label>svg {color:var(--teal); flex-shrink:0; margin-right:3px}
 #choose, #reset, #scan-filter {font-size:.88rem; font-weight:600; border-radius:7px; border:1px solid #c1d1c7; padding:10px 15px; background:white; color:var(--ink)}
 #choose {background:#154d41; border-color:#154d41; color:white; justify-content:center; gap:9px}
@@ -44,6 +61,11 @@
   #preview {width:36%; max-width:220px}
 }
 @media (max-width:680px) {
+  #samples {padding:15px}
+  .sample-list {gap:7px}
+  .sample-list button {flex-direction:column; gap:6px; padding:6px 3px 8px; font-size:.82rem}
+  .sample-list button::after {display:none}
+  .sample-list img {width:100%; height:clamp(60px,18vw,92px)}
   #drop, #scan-view {padding:15px}
   #scan h2 {font-size:1.05rem}
   .scan-label {align-items:flex-start; gap:8px}

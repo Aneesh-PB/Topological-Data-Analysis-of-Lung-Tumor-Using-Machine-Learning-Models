@@ -11,7 +11,8 @@
   const main=["texture|3-NN","hybrid|3-NN","combined|3-NN","whole_cubical|3-NN","whole_ripser|3-NN",
               "layer_3000|KNN","hand|Random Forest","direct|KNN","cnn|CNN"];
   const paper=window.CT_STUDY.representatives.map(pair=>pair.join("|"));
-  let worker, active=0, running=false, results=null;
+  const samples=[...document.querySelectorAll("#samples [data-sample]")];
+  let worker, active=0, running=false, results=null, selected=null, request=null;
 
   function make(tag,text) {
     const node=document.createElement(tag);
@@ -20,6 +21,12 @@
   }
   function clear() {
     active++;
+    request?.abort();
+    request=null;
+    selected=null;
+    for(const button of samples) button.setAttribute("aria-pressed","false");
+    $("sample-score").textContent="";
+    $("sample-score").hidden=true;
     if (worker) worker.terminate();
     worker=null;
     running=false;
@@ -50,7 +57,7 @@
         clf==={project:"3-NN",forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
     });
     const table=make("table");
-    table.setAttribute("aria-label","Class probabilities for the uploaded image");
+    table.setAttribute("aria-label","Class probabilities for the selected CT slice");
     const labels=table.createTHead().insertRow();
     for (const label of ["Method","Prediction",...classes]) {
       const th=make("th",label); th.scope="col"; labels.append(th);
@@ -80,6 +87,11 @@
     $("scan-title").textContent=votes.includes(keys.length) ? "All "+keys.length+" predict "+classes[votes.indexOf(keys.length)].toLowerCase() :
       "The displayed models disagree";
     $("scan-progress").textContent=votes.map((v,i)=>v+" "+classes[i].toLowerCase()).join(" · ");
+    if (selected) {
+      const matches=votes[classes.indexOf(selected.dataset.sample)];
+      $("sample-score").textContent=matches+" of "+keys.length+" displayed models match the dataset label.";
+      $("sample-score").hidden=false;
+    }
     $("predictions").replaceChildren(table);
     $("loading").hidden=true;
     filter.hidden=$("caution").hidden=false;
@@ -141,22 +153,37 @@
     } finally { bitmap.close(); }
   }
 
-  async function analyze(files) {
+  async function analyze(files, sample=null) {
     const input=Array.from(files);
-    if (!input.length) return;
+    if (!sample && !input.length) return;
     clear();
     const current=active;
-    if (input.length!==1) return fail("Please select one CT slice at a time.");
+    if (!sample && input.length!==1) return fail("Please select one CT slice at a time.");
     if (location.protocol==="file:") return fail("Use the live GitHub Pages site or serve this folder over localhost for on-device predictions.");
-    const f=input[0];
+    selected=sample;
+    selected?.setAttribute("aria-pressed","true");
     $("reset").hidden=false;
-    $("choose-label").textContent="Change image";
+    $("choose-label").textContent=sample ? "Upload CT image" : "Change image";
     $("reset").textContent="Cancel";
     running=true;
     try {
+      let f=input[0];
+      if (sample) {
+        $("scan-title").textContent="Loading "+sample.dataset.sample.toLowerCase()+" sample…";
+        $("loading").removeAttribute("value");
+        $("loading").hidden=view.hidden=false;
+        request=new AbortController();
+        const response=await fetch(sample.querySelector("img").src,{
+          signal:request.signal, credentials:"omit", referrerPolicy:"no-referrer"
+        });
+        if (!response.ok) throw Error("Sample unavailable. Try another slice or upload an image.");
+        f=await response.blob();
+        if (current!==active) return;
+        request=null;
+      }
       const image=await decode(f);
       if (current!==active) return;
-      $("filename").textContent=f.name;
+      $("filename").textContent=sample ? "Dataset label · "+sample.dataset.sample : f.name;
       $("dimensions").textContent=image.width+" × "+image.height+" source · 512 × 512 preview";
       $("scan-title").textContent="Comparing 36 configurations";
       $("scan-progress").textContent="Checking image quality…";
@@ -189,12 +216,14 @@
       };
       worker.postMessage(image,[image.gray.buffer]);
     } catch (e) {
-      if(current===active) fail(e instanceof DOMException ? "Cannot decode this image. Choose a valid 8-bit JPEG or PNG." : e.message);
+      if(current===active) fail(sample ? "Could not load the sample. Check your connection or try another slice." :
+        e instanceof DOMException ? "Cannot decode this image. Choose a valid 8-bit JPEG or PNG." : e.message);
     }
   }
   $("choose").onclick=()=>file.click();
+  for(const button of samples) button.onclick=()=>analyze([],button);
   file.onchange=()=>analyze(file.files);
-  $("reset").onclick=()=>{clear(); $("choose").focus();};
+  $("reset").onclick=()=>{const previous=selected; clear(); (previous||$("choose")).focus();};
   filter.onchange=draw;
   drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag");};
   drop.ondragleave=()=>drop.classList.remove("drag");

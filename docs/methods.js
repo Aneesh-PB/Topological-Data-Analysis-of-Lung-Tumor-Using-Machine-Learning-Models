@@ -78,10 +78,10 @@
   function showHoldout() {
     const {results, settings, n, unique} = report.holdout;
     const byName = method => results.find(r => r.method === method);
-    const focus = ["texture", "hybrid", "combined"];
+    const focus = ["texture", "hybrid", "combined", "entropy_hybrid"];
     const sorted = [...results].sort((a, b) => b.macro_f1 - a.macro_f1);
     const views = [
-      ["main", "Hybrid vs baselines"], ["all", "All " + results.length + " configurations"],
+      ["main", "Hybrids vs texture"], ["all", "All " + results.length + " configurations"],
       ["project", "Nine project pipelines"], ["study", "29 paper-style models"],
       ["representatives", "Four paper representatives"], ["layers", "Layer-wise entropy"],
       ["direct", "Direct image entropy"], ["hand", "Handcrafted features"], ["changes", "Prediction changes"]
@@ -105,15 +105,15 @@
     const changes = select.value === "changes";
     const note = "Patient IDs were unavailable. This test set was used in earlier experiments. Results are exploratory and exact duplicates stay in one split.";
     heading(changes ? "Switching to the optimized hybrid" :
-      main ? "Original hybrid study · three baselines" : visible.length + " configurations ranked by macro-F1",
+      main ? "Hybrid models and texture alone" : visible.length + " configurations ranked by macro-F1",
       n + " held-out images · " + unique + " distinct slices · " + report.development + " development images",
-      (main ? "CV shows pooled predictions from three grouped development folds. " :
+      (main ? "CV pools predictions from three grouped development folds. These folds also informed the entropy hybrid’s design. " :
         changes ? "Both wrong counts changes between two incorrect labels. " :
         "Precision, recall and F1 are support-weighted. AUCs are macro averages. ") + note);
     const optimized = byName("combined");
     const pp = x => (x > 0 ? "+" : "") + (x * 100).toFixed(2) + " pp";
-    const cv = report.hybrid_cv.tuning.pooled.models;
     if (main) {
+      const cv = {...report.hybrid_cv.tuning.pooled.models, entropy_hybrid: report.entropy_cv?.pooled.entropy_hybrid};
       table(["Method", "Test accuracy", "Test macro-F1", "Correct", "CV accuracy", "CV macro-F1"],
         visible.map(r => [method(r), bar(r.accuracy, false), bar(r.macro_f1), r.correct + " / " + n,
           percent(cv[r.method].accuracy), percent(cv[r.method].macro_f1)]));

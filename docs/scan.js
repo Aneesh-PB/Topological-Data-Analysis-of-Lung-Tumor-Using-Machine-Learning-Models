@@ -10,7 +10,6 @@
   };
   const main=["texture|3-NN","hybrid|3-NN","combined|3-NN","whole_cubical|3-NN","whole_ripser|3-NN",
               "layer_3000|KNN","hand|Random Forest","direct|KNN","cnn|CNN"];
-  const paper=window.CT_STUDY.representatives.map(pair=>pair.join("|"));
   const samples=[...document.querySelectorAll("#samples [data-sample]")];
   let worker, active=0, running=false, results=null, selected=null, request=null;
 
@@ -31,6 +30,7 @@
     worker=null;
     running=false;
     results=null;
+    paperMethods.setScan(null, null);
     file.value="";
     context.clearRect(0,0,512,512);
     $("filename").textContent="";
@@ -47,15 +47,15 @@
     $("scan-error").textContent=message;
     $("scan-error").hidden=false;
   }
-  function draw() {
-    if (!results) return;
-    const scope=filter.value;
-    const keys=scope==="main" ? main : scope==="paper" ? paper : Object.keys(results).filter(k=>{
-      if (scope==="all") return true;
-      const clf=k.split("|")[1];
-      return scope==="knn" ? ["KNN","3-NN"].includes(clf) :
-        clf==={project:"3-NN",forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
-    });
+  function modelHeading(key) {
+    const [method,clf]=key.split("|");
+    const label=names[method] || "Layer-wise Ripser · "+Number(method.slice(6)).toLocaleString("en-US");
+    const th=make("th",label);
+    th.scope="row";
+    th.append(make("small",method==="cnn" ? "100 × 100 input" : clf));
+    return th;
+  }
+  function probabilityTable(keys, heading=modelHeading) {
     const table=make("table");
     table.setAttribute("aria-label","Class probabilities for the selected CT slice");
     const labels=table.createTHead().insertRow();
@@ -66,12 +66,8 @@
     for (const key of keys) {
       const p=results[key], best=p.indexOf(Math.max(...p));
       votes[best]++;
-      const [method,clf]=key.split("|"), row=body.insertRow();
-      const label=names[method] || "Layer-wise Ripser · "+Number(method.slice(6)).toLocaleString("en-US");
-      const th=make("th",label);
-      th.scope="row";
-      th.append(make("small",method==="cnn" ? "100 × 100 input" : clf));
-      row.append(th,make("td",classes[best]));
+      const row=body.insertRow();
+      row.append(heading(key),make("td",classes[best]));
       row.dataset.model=key;
       p.forEach((v,i)=>{
         const cell=make("td",(100*v).toFixed(2)+"%");
@@ -84,6 +80,18 @@
         meter.append(fill); cell.append(meter); row.append(cell);
       });
     }
+    return {table, votes};
+  }
+  function draw() {
+    if (!results) return;
+    const scope=filter.value;
+    const keys=scope==="main" ? main : paperMethods.keys(scope) ?? Object.keys(results).filter(k=>{
+      if (scope==="all") return true;
+      const clf=k.split("|")[1];
+      return scope==="knn" ? ["KNN","3-NN"].includes(clf) :
+        clf==={project:"3-NN",forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
+    });
+    const {table,votes}=probabilityTable(keys);
     $("scan-title").textContent=votes.includes(keys.length) ? "All "+keys.length+" predict "+classes[votes.indexOf(keys.length)].toLowerCase() :
       "The displayed models disagree";
     $("scan-progress").textContent=votes.map((v,i)=>v+" "+classes[i].toLowerCase()).join(" · ");
@@ -212,6 +220,7 @@
           $("reset").textContent="Clear";
           results=data.result;
           draw();
+          paperMethods.setScan(probabilityTable, selected?.dataset.sample);
         }
       };
       worker.postMessage(image,[image.gray.buffer]);
@@ -225,6 +234,10 @@
   file.onchange=()=>analyze(file.files);
   $("reset").onclick=()=>{const previous=selected; clear(); (previous||$("choose")).focus();};
   filter.onchange=draw;
+  $("paper-try").onclick=()=>{
+    filter.value=$("paper-group").value;
+    draw();
+  };
   drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag");};
   drop.ondragleave=()=>drop.classList.remove("drag");
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");analyze(e.dataTransfer.files);};

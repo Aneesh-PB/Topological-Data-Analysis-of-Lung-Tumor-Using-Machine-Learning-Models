@@ -41,18 +41,18 @@
 #scan #scan-error {color:#882f12; background:#fff0e6; padding:14px 24px; font-weight:550}
 #scan progress {width:100%; height:9px; margin-top:22px; accent-color:var(--teal)}
 #scan #scan-progress {margin-top:4px}
-#predictions:not(:empty) {margin:14px 0 12px}
-#predictions table {width:100%; border-collapse:collapse; font-size:.85rem; text-align:left; font-variant-numeric:tabular-nums}
-#predictions :is(th,td) {padding:10px 8px; border-bottom:1px solid var(--line)}
-#predictions thead th {font-size:.78rem; color:var(--muted); font-weight:600; background:#f3f6f2}
-#predictions tbody th {width:30%; font-weight:600}
-#predictions small {display:block; color:var(--muted); font-size:.76rem; font-weight:400}
-#predictions :is(th,td):nth-child(n+3) {text-align:right; width:17%}
-#predictions td:nth-child(2) {font-weight:650}
-#predictions .winning {color:#145944; font-weight:700}
-#predictions .meter {display:block; margin-top:4px; background:#ebefeb; height:4px; border-radius:4px; overflow:hidden}
-#predictions .meter i {display:block; background:#8ba99e; height:100%}
-#predictions .winning i {background:#1c8067}
+.probabilities:not(:empty) {margin:14px 0 12px}
+.probabilities table {width:100%; border-collapse:collapse; font-size:.85rem; text-align:left; font-variant-numeric:tabular-nums}
+.probabilities :is(th,td) {padding:10px 8px; border-bottom:1px solid var(--line)}
+.probabilities thead th {font-size:.78rem; color:var(--muted); font-weight:600; background:#f3f6f2}
+.probabilities tbody th {width:30%; font-weight:600}
+.probabilities small {display:block; color:var(--muted); font-size:.76rem; font-weight:400}
+.probabilities :is(th,td):nth-child(n+3) {text-align:right; width:17%}
+.probabilities td:nth-child(2) {font-weight:650}
+.probabilities .winning {color:#145944; font-weight:700}
+.probabilities .meter {display:block; margin-top:4px; background:#ebefeb; height:4px; border-radius:4px; overflow:hidden}
+.probabilities .meter i {display:block; background:#8ba99e; height:100%}
+.probabilities .winning i {background:#1c8067}
 #scan #caution {font-size:.8rem}
 #scan-view:has(#loading:not([hidden])) figure {max-width:300px}
 @media (max-width:960px) {
@@ -77,11 +77,11 @@
   .scan-note svg {margin-top:2px}
   #scan figure {flex-direction:column; align-items:stretch; gap:4px}
   #preview {width:100%; margin:auto; max-width:310px}
-  #predictions :is(table,tbody) {display:block}
-  #predictions thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
-  #predictions tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:12px}
-  #predictions tbody tr>:is(td,th):nth-child(n) {width:auto; padding:7px 5px; text-align:left}
-  #predictions tbody th {grid-column:span 2; background:#f2f6f2}
-  #predictions tbody tr>td:nth-child(2) {background:#f2f6f2; text-align:right; align-content:center}
-  #predictions tbody td:nth-child(n+3)::before {display:block; content:attr(data-label); color:var(--muted); font-size:.74rem; font-weight:400}
+  .probabilities :is(table,tbody) {display:block}
+  .probabilities thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .probabilities tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:12px}
+  .probabilities tbody tr>:is(td,th):nth-child(n) {width:auto; padding:7px 5px; text-align:left}
+  .probabilities tbody th {grid-column:span 2; background:#f2f6f2}
+  .probabilities tbody tr>td:nth-child(2) {background:#f2f6f2; text-align:right; align-content:center}
+  .probabilities tbody td:nth-child(n+3)::before {display:block; content:attr(data-label); color:var(--muted); font-size:.74rem; font-weight:400}
 }

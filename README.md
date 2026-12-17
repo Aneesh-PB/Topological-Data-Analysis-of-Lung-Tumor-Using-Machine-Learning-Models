@@ -6,6 +6,9 @@ How much does persistent homology add to whole-slice texture features? This stud
 
 - **[Executed notebook](Lung_CT_Method_Comparison.ipynb)** covers preprocessing, point clouds, cubical persistence, entropy, model training, grouped validation and held-out evaluation. Section 9B contains the complete ranking and confusion matrices.
 - **[Interactive comparison](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/)** runs on GitHub Pages. Use **Upload CT image** to preview one slice and compare predictions. The study tables below it also work without a scan. The CSV download contains aggregate test scores.
+- **[Methods from the paper](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#paper-methods)** shows the four methods in Table 14 of Jose et al. Switch to the 17 test configurations in Tables 6–8, 12 and 13 or the five KNN point limits from Table 9. Published and local scores appear in separate columns. The KNN comparison uses five-fold estimates on development data.
+
+Choose **CT predictions** in this section to see only the selected paper methods on the current sample or upload. Predictions come from the locally trained adaptations. The authors’ published scores never enter the prediction calculation.
 
 ## Compare a CT slice
 

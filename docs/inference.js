@@ -140,6 +140,34 @@ function convolutional(pixels,weights) {
   return softmax(a);
 }
 
+// Nearest-neighbor voting for two local extensions, independent of the paper models.
+function profileVotes(data, profile, hybrid) {
+  const {x, width, weight}=data.profiles;
+  if (width!==profile.length || x.length!==width*data.labels.length)
+    throw Error("Incompatible entropy profiles");
+  const nearest=[Infinity,Infinity], votes=[[0,0,0],[0,0,0]];
+  const h=data.hybrid, size=h.mean.length;
+  data.labels.forEach((label,i)=>{
+    let squared=0, fine=0, layer=0, texture=0;
+    for (let j=0;j<width;j++) {
+      const delta=profile[j]-x[i*width+j];
+      squared+=delta*delta;
+      if (j<1024) fine+=Math.abs(delta);
+    }
+    for (let j=0;j<30;j++) texture+=Math.abs(hybrid[j]-h.x[i*size+j]);
+    for (let j=126;j<size;j++) layer+=Math.abs((hybrid[j]-h.x[i*size+j])*h.scale[j]);
+    const mixed=fine/1024+layer/512+weight*texture/30;
+    [squared,mixed].forEach((d,k)=>{
+      if (d<nearest[k]) {
+        nearest[k]=d;
+        votes[k].fill(0);
+        votes[k][label]=1;
+      }
+    });
+  });
+  return votes;
+}
+
 function infer(data, values, pixels, progress=()=>{}) {
   const result={};
   const insert=(method,clf,prob)=>{
@@ -150,7 +178,7 @@ function infer(data, values, pixels, progress=()=>{}) {
   progress(5,"Measuring texture and shape");
   const hand=handcrafted(pixels), all=texture(values,pixels);
   progress(14,"Computing cubical persistence");
-  const direct=cubicalFeatures(values,pixels,all);
+  const {direct,profile}=cubicalFeatures(values,pixels,all);
   progress(31,"Building the grid point cloud");
   gridFeatures(values,all);
   const paper={hand,direct,...layers(pixels,[500,800,1000,2000,3000],
@@ -158,6 +186,9 @@ function infer(data, values, pixels, progress=()=>{}) {
   const hybrid=standardize([...data.hybrid.names.slice(0,126).map(name=>all[name]),...paper.layer_3000],data.hybrid);
   const grid=standardize(data.grid.names.map(name=>all[name]),data.grid);
   progress(86,"Comparing model predictions");
+  const [profileVote,hybridVote]=profileVotes(data,profile,hybrid);
+  insert("entropy_profile","1-NN",profileVote);
+  insert("entropy_hybrid","1-NN",hybridVote);
   for(const [key,spec] of Object.entries(data.project)){
     const isGrid=key==="whole_ripser";
     insert(key,"3-NN",neighbors(isGrid?grid:hybrid,isGrid?data.grid:data.hybrid,data.labels,spec));

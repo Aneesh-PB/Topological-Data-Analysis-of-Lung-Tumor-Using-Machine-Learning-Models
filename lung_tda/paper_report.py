@@ -54,7 +54,7 @@ def reference():
 
 
 def export_report(out, rows, test, results, outputs, models, checks, sensitivity, history, radius=RADIUS,
-                  *, hybrid_cv=None, holdout=None):
+                  *, hybrid_cv=None, holdout=None, entropy_study=None):
     """Publish completed results last. The browser reads no file paths or labels of individual scans."""
     if len(results) != 29 or len(outputs) != 29:
         raise ValueError("Expected 28 classical models plus the CNN")
@@ -95,6 +95,18 @@ def export_report(out, rows, test, results, outputs, models, checks, sensitivity
                 or not set(outputs).issubset(keys)):
             raise ValueError("Combined comparison does not match the held-out study")
         report["holdout"] = holdout
+    if entropy_study is not None:
+        from .entropy_profiles import MODELS, PROFILE_SIZE
+        extra = entropy_study["results"]
+        if (holdout is None or [r["method"] for r in extra] != list(MODELS)
+                or any(sum(map(sum, r["matrix"])) != len(held) for r in extra)
+                or any(sum(map(sum, r["matrix"])) != report["development"]
+                       for r in entropy_study["cv"]["pooled"].values())):
+            raise ValueError("Entropy study does not match the comparison")
+        settings = {**holdout["settings"], "entropy_profile": {"columns": PROFILE_SIZE},
+                    "entropy_hybrid": {"columns": 1024 + 512 + 30}}
+        report["holdout"] = {**holdout, "settings": settings, "results": holdout["results"] + extra}
+        report["entropy_cv"] = entropy_study["cv"]
     with tempfile.NamedTemporaryFile(dir=out, suffix=".json", mode="w", encoding="utf-8", delete=False) as tmp:
         json.dump(report, tmp, indent=2, allow_nan=False)
     Path(tmp.name).replace(out / "comparison.json")
@@ -106,6 +118,8 @@ def export_frontend(directory, report):
     keys = ("development", "held_out", "unique_test", "classes", "doi", "radius",
             "representatives", "published", "knn_cv", "hybrid_cv", "holdout")
     public = {k: report[k] for k in keys}
+    if "entropy_cv" in report:
+        public["entropy_cv"] = report["entropy_cv"]
     payload = json.dumps(public, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "results.js").write_text(

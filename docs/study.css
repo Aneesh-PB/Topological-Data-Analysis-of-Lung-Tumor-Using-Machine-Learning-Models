@@ -24,7 +24,15 @@ h1 {font-size:clamp(2.1rem,4.6vw,3.45rem); line-height:1.08; letter-spacing:-.05
 #methods {border:1px solid var(--line); border-radius:14px; background:white; overflow:hidden; box-shadow:0 4px 10px #2e4b3205}
 .method-head {padding:12px 20px}
 .method-tabs {width:100%; background:transparent; gap:6px; padding:0}
-.method-tabs button {padding:10px 15px; flex:1}
+.method-tabs button {padding:10px 6px; flex:1}
+#entropy {scroll-margin-top:100px}
+#method-table [data-view="entropy"] tbody tr:nth-child(2)>*,
+#method-table [data-view="entropy"] tbody tr:nth-child(3)>* {background:#f4f9f3}
+#methods .entropy-detail p + p {margin-top:10px}
+.entropy-detail a {display:inline-block; margin-top:12px}
+@media (max-width:680px) {
+  #method-table [data-view="entropy"] tbody td::before {min-height:2.9em}
+}
 .method-tabs button[aria-pressed=true] {background:#154d41}
 .method-info h3 {font-size:1.19rem; letter-spacing:-.025em}
 .study-bar.strong i {background:#1b8065}
@@ -33,7 +41,7 @@ h1 {font-size:clamp(2.1rem,4.6vw,3.45rem); line-height:1.08; letter-spacing:-.05
 #method-note {line-height:1.6}
 @media (max-width:900px) {
   .terrain {display:none}
-  .method-tabs button:last-child {grid-column:1/-1}
+  #entropy {scroll-margin-top:150px}
 }
 @media (max-width:680px) {
   .identity {font-size:.91rem;gap:6px}

@@ -1,15 +1,19 @@
 "use strict";
-importScripts("topology.js","features.js","inference.js");
+importScripts("topology.js?v=2","features.js","inference.js?v=2");
 
 const progress=(value,text)=>postMessage({type:"progress",value,text});
 
 async function loadModels(){
   progress(1,"Downloading model data…");
   if (!self.DecompressionStream) throw Error("Use a current browser with gzip decompression support.");
-  const response=await fetch("models-v1.bin",{credentials:"omit",referrerPolicy:"no-referrer"});
-  if (!response.ok) throw Error("Could not load the model data. Check your connection and try again.");
-  const buffer=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  return unpack(buffer);
+  const [models,profiles]=await Promise.all(["models-v1.bin","profiles-v1.bin"].map(async file=>{
+    const response=await fetch(file,{credentials:"omit",referrerPolicy:"no-referrer"});
+    if (!response.ok) throw Error("Could not load the model data. Check your connection and try again.");
+    const buffer=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return unpack(buffer);
+  }));
+  models.profiles=profiles;
+  return models;
 }
 
 self.onmessage=async ({data:{gray,width,height}})=>{

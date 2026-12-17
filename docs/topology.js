@@ -77,14 +77,33 @@ function cubical(field, ascending, corners, exterior) {
   return pairs;
 }
 
+// The global values and the project profiles use exactly the same finite bars.
+function entropyProfile(diagrams) {
+  const profile=[];
+  for (const width of [1,4,16]) for (const axis of [0,1]) for (const pairs of diagrams) {
+    const mass=new Float64Array(256/width), terms=new Float64Array(256/width);
+    for (const pair of pairs) {
+      const bin=Math.floor(Math.round(255*pair[axis])/width);
+      const length=Math.round(255*(pair[1]-pair[0]));
+      if (length>0) {
+        mass[bin]+=length;
+        terms[bin]+=length*Math.log(length);
+      }
+    }
+    mass.forEach((m,j)=>profile.push(m ? Math.log(m)-terms[j]/m : 0));
+  }
+  return profile;
+}
+
 function cubicalFeatures(values, pixels, out) {
   for (const [name, field] of [["sublevel",values], ["superlevel",values.map(v => 1-v)]]) {
     describe(out,"tda_"+name+"_h0",cubical(field,true,true,false),1);
     describe(out,"tda_"+name+"_h1",cubical(field,false,false,true),0);
   }
   const f = Float64Array.from(pixels, a => a/255);
-  return [cubical(f,true,false,false), cubical(f,false,true,true)]
-    .map(pairs => entropy(pairs.map(([a,b]) => b-a)));
+  const diagrams=[cubical(f,true,false,false), cubical(f,false,true,true)];
+  return {direct:diagrams.map(pairs => entropy(pairs.map(([a,b]) => b-a))),
+          profile:entropyProfile(diagrams)};
 }
 
 // PCG64 and bounded draws for numpy.default_rng(42).choice(..., replace=False).

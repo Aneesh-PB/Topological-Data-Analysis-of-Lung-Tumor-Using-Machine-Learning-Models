@@ -102,3 +102,30 @@ def export_models(directory, fitted, models, cnn_weights, radius=RADIUS):
     with np.load(cnn_weights, allow_pickle=False) as archive:
         meta["cnn"] = [put(archive[f"arr_{i}"], "f4") for i in range(12)]
     pack.save(Path(directory) / "models-v1.bin", meta)
+
+
+def export_profiles(directory, rows, train):
+    """Export only the additional development descriptors. Verify the shared row order."""
+    from .entropy_profiles import PROFILE_SIZE, TEXTURE_WEIGHT
+    directory = Path(directory)
+    raw = gzip.decompress((directory / "models-v1.bin").read_bytes())
+    length = struct.unpack_from("<I", raw)[0]
+    meta = json.loads(raw[4:4 + length])
+    base = (length + 11) // 8 * 8
+
+    def read(spec):
+        return np.frombuffer(raw, dtype="<" + spec["dtype"], count=spec["length"],
+                             offset=base + spec["offset"])
+
+    if any(r["split"] != "development" or r["status"] != "accepted" for r in rows):
+        raise ValueError("Only development descriptors may be exported")
+    np.testing.assert_array_equal(read(meta["labels"]), [LABELS.index(r["label"]) for r in rows])
+    hybrid = meta["hybrid"]
+    values = read(hybrid["x"]).reshape(len(rows), -1) * read(hybrid["scale"]) + read(hybrid["mean"])
+    np.testing.assert_allclose(train["layer"], values[:, 126:], atol=1e-10)
+    np.testing.assert_allclose(train["texture"], values[:, :30], atol=1e-10)
+    if train["profile"].shape != (len(rows), PROFILE_SIZE):
+        raise ValueError("Unexpected profile shape")
+    pack = Bundle()
+    pack.save(directory / "profiles-v1.bin", dict(version=1, classes=LABELS, paper={},
+              width=PROFILE_SIZE, weight=TEXTURE_WEIGHT, x=pack.put(train["profile"], "f4")))

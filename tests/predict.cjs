@@ -6,6 +6,8 @@ for(const name of ["topology.js","features.js","inference.js"])
   vm.runInThisContext(fs.readFileSync(path.join(docs,name),"utf8"),{filename:name});
 const bytes=zlib.gunzipSync(fs.readFileSync(path.join(docs,"models-v1.bin")));
 const models=unpack(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+const profileBytes=zlib.gunzipSync(fs.readFileSync(path.join(docs,"profiles-v1.bin")));
+models.profiles=unpack(profileBytes.buffer.slice(profileBytes.byteOffset,profileBytes.byteOffset+profileBytes.length));
 
 function read(n) {
   const data=Buffer.alloc(n);

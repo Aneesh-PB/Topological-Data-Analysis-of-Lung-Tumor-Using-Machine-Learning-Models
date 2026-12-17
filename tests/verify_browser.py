@@ -36,10 +36,10 @@ def verify():
     verify_samples(audit)
     rows = [r for r in audit if r["status"] == "accepted" and r["split"] == "test"]
     expected = {}
-    for r in read_rows(out / "holdout_predictions.csv"):
+    for r in read_rows(out / "holdout_predictions.csv") + read_rows(out / "entropy_predictions.csv"):
         key = r["method"] + "|" + r["classifier"]
         expected.setdefault(key, []).append(r)
-    assert len(expected) == 36 and rows
+    assert len(expected) == 38 and rows
     assert all(len(group) == len(rows) for group in expected.values())
     worst = 0
     engine = Path(__file__).with_name("predict.cjs")

@@ -4,8 +4,9 @@
   const area = $("method-table");
   const select = $("method-choice");
   const buttons = [...document.querySelectorAll("[data-view]")];
-  const choice = {local: "main", paper: "main", tuning: "pooled"};
-  const linkedView = () => ["#hybrid", "#tuning"].includes(location.hash) ? location.hash.slice(1) : null;
+  const choice = {local: "main", paper: "main", tuning: "pooled", entropy: "pooled"};
+  const linkedView = () => ["#hybrid", "#tuning", "#entropy"].includes(location.hash) ? location.hash.slice(1) :
+    location.hash === "#methods" ? "local" : null;
   let view = linkedView() || "local";
   const report = window.CT_STUDY;
   const percent = x => (100 * x).toFixed(2) + "%";
@@ -14,6 +15,7 @@
         Number(method.slice(6)).toLocaleString("en-US");
     return {direct: "Direct image entropy", hand: "Handcrafted features", cnn: "Convolutional network",
       texture: "Texture alone", hybrid: "Original hybrid", combined: "Optimized hybrid",
+      entropy_profile: "Direct entropy profile", entropy_hybrid: "Entropy hybrid",
       selection: "Selection only", weighting: "Weighting only",
       whole_cubical: "Cubical + texture", whole_ripser: "Grid Ripser + texture"}[method];
   };
@@ -78,10 +80,9 @@
     const byName = method => results.find(r => r.method === method);
     const focus = ["texture", "hybrid", "combined"];
     const sorted = [...results].sort((a, b) => b.macro_f1 - a.macro_f1);
-    const winner = sorted[0];
     const views = [
       ["main", "Hybrid vs baselines"], ["all", "All " + results.length + " configurations"],
-      ["project", "Seven feature pipelines"], ["study", "29 paper-style models"],
+      ["project", "Nine project pipelines"], ["study", "29 paper-style models"],
       ["representatives", "Four paper representatives"], ["layers", "Layer-wise entropy"],
       ["direct", "Direct image entropy"], ["hand", "Handcrafted features"], ["changes", "Prediction changes"]
     ];
@@ -94,7 +95,7 @@
       study: r => !settings[r.method],
       representatives: r => report.representatives.some(([m,c]) => m === r.method && c === r.classifier),
       layers: r => r.method.startsWith("layer_"),
-      direct: r => r.method === "direct",
+      direct: r => ["direct", "entropy_profile"].includes(r.method),
       hand: r => r.method === "hand",
       changes: r => r.method !== "combined",
       all: () => true
@@ -104,7 +105,7 @@
     const changes = select.value === "changes";
     const note = "Patient IDs were unavailable. This test set was used in earlier experiments. Results are exploratory and exact duplicates stay in one split.";
     heading(changes ? "Switching to the optimized hybrid" :
-      main ? name(winner.method) + " leads on held-out macro-F1" : visible.length + " configurations ranked by macro-F1",
+      main ? "Original hybrid study · three baselines" : visible.length + " configurations ranked by macro-F1",
       n + " held-out images · " + unique + " distinct slices · " + report.development + " development images",
       (main ? "CV shows pooled predictions from three grouped development folds. " :
         changes ? "Both wrong counts changes between two incorrect labels. " :
@@ -174,6 +175,50 @@
         c.cubical_weight + " and " + c.layer_weight + ". Scaling and selection were refitted on all " +
         report.development + " development images before test prediction with distance-weighted 3-NN."));
     detail.append(card, recipe);
+  }
+
+  function showEntropy() {
+    const {entropy_cv: cv, holdout} = report;
+    if (!cv) return heading("Run the entropy comparison in the notebook to enable this view.");
+    const choices = [["pooled", "All folds pooled"], ...cv.folds.map((_, i) => [String(i), "Fold " + (i+1)])];
+    select.replaceChildren(...choices.map(([key,label]) => new Option(label, key)));
+    select.value = choice.entropy;
+    $("method-filter").hidden = false;
+    select.setAttribute("aria-label", "Development fold");
+    const dev = select.value === "pooled" ? cv.pooled : cv.folds[Number(select.value)];
+    const test = key => holdout.results.find(r => r.method === key && (key !== "direct" || r.classifier === "KNN"));
+    const rows = ["direct", "entropy_profile", "entropy_hybrid", "cnn"].map(test);
+    const [base, profile, hybrid] = rows;
+    const published = report.published.find(r => r.method === "direct" && r.classifier === "KNN");
+    heading("Direct entropy, hybrid and CNN",
+      report.development + " development images across three grouped folds · " + holdout.n +
+      " test images. Changing the fold updates only the CV columns.",
+      "The project used development scores to choose the extensions. The CNN used a separate validation split inside each fold. " +
+      "These are exploratory image-level comparisons. The test set was used before and patient overlap is unknown.");
+    table(["Method", "CV accuracy", "CV macro-F1", "Test accuracy", "Test macro-F1", "Test correct", "Benign correct"],
+      rows.map(r => [method(r), percent(dev[r.method].accuracy), percent(dev[r.method].macro_f1),
+        bar(r.accuracy, false), bar(r.macro_f1), r.correct + " / " + holdout.n,
+        r.matrix[0][0] + " / " + r.matrix[0].reduce((a,b) => a+b)]));
+    const detail = $("hybrid-detail");
+    detail.hidden = false;
+    const panel = element("div");
+    panel.className = "hybrid-changes entropy-detail";
+    panel.append(element("strong", "What changed in the direct model?"),
+      element("p", "The original KNN uses just two entropy values. It called " + base.matrix[0][2] +
+        " benign test slices normal. The profile keeps separate entropies by birth and death intensity at three scales. " +
+        "It uses one nearest neighbor. The entropy hybrid adds layer-wise point clouds and texture to the finest scale. " +
+        "Both are project extensions. The article reports " + percent(published.accuracy) + " accuracy for direct KNN on a different split."),
+      element("p", "Compared with the CNN on the same " + holdout.n + " images, the direct profile corrected " +
+        profile.vs_cnn.corrected + " errors and introduced " + profile.vs_cnn.regressed +
+        ". The entropy hybrid corrected " + hybrid.vs_cnn.corrected + " and introduced " + hybrid.vs_cnn.regressed + "."));
+    const link = element("a", "Compare these four on a CT ↑");
+    link.href = "#scan";
+    link.onclick = () => {
+      $("scan-filter").value = "entropy";
+      $("scan-filter").dispatchEvent(new Event("change"));
+    };
+    panel.append(link);
+    detail.append(panel);
   }
 
   function showMetrics(published) {
@@ -355,6 +400,7 @@
     $("method-filter").hidden = true;
     select.setAttribute("aria-label", "Configurations to show");
     if (!report) return heading("Results unavailable", "Keep results.js next to this page or rerun Section 11 of the notebook.");
+    else if (view === "entropy") return showEntropy();
     else if (view === "hybrid") return showHybrid();
     else if (view === "tuning") return showTuning();
     else if (view === "folds") showFolds();
@@ -370,7 +416,7 @@
   select.onchange = () => { choice[view] = select.value; render(); };
   buttons.forEach(b => b.onclick = () => {
     view = b.dataset.view;
-    const hasLink = view === "hybrid" || view === "tuning";
+    const hasLink = ["hybrid", "tuning", "entropy"].includes(view);
     if (linkedView() || hasLink) {
       history.replaceState(null, "", hasLink ? "#" + view : "#methods");
     }

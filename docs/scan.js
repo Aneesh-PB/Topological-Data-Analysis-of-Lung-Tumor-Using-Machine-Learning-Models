@@ -5,10 +5,12 @@
   const classes=["Benign","Malignant","Normal"];
   const names={
     texture:"Texture alone", hybrid:"Original hybrid", combined:"Optimized hybrid",
+    entropy_profile:"Direct entropy profile", entropy_hybrid:"Entropy hybrid",
     selection:"Selection only", weighting:"Weighting only", whole_cubical:"Cubical + texture",
     whole_ripser:"Grid Ripser + texture", direct:"Direct entropy", hand:"Handcrafted features", cnn:"CNN"
   };
-  const main=["texture|3-NN","hybrid|3-NN","combined|3-NN","whole_cubical|3-NN","whole_ripser|3-NN",
+  const entropyModels=["direct|KNN","entropy_profile|1-NN","entropy_hybrid|1-NN","cnn|CNN"];
+  const main=["entropy_profile|1-NN","entropy_hybrid|1-NN","texture|3-NN","hybrid|3-NN","combined|3-NN","whole_cubical|3-NN","whole_ripser|3-NN",
               "layer_3000|KNN","hand|Random Forest","direct|KNN","cnn|CNN"];
   const samples=[...document.querySelectorAll("#samples [data-sample]")];
   let worker, active=0, running=false, results=null, selected=null, request=null;
@@ -52,7 +54,7 @@
     const label=names[method] || "Layer-wise Ripser · "+Number(method.slice(6)).toLocaleString("en-US");
     const th=make("th",label);
     th.scope="row";
-    th.append(make("small",method==="cnn" ? "100 × 100 input" : clf));
+    th.append(make("small",method==="cnn" ? "100 × 100 input" : clf==="1-NN" ? "1-NN · single vote" : clf));
     return th;
   }
   function probabilityTable(keys, heading=modelHeading) {
@@ -70,7 +72,8 @@
       row.append(heading(key),make("td",classes[best]));
       row.dataset.model=key;
       p.forEach((v,i)=>{
-        const cell=make("td",(100*v).toFixed(2)+"%");
+        const single=key.endsWith("|1-NN");
+        const cell=make("td",single ? (i===best ? "1 vote" : "0 votes") : (100*v).toFixed(2)+"%");
         cell.dataset.label=classes[i];
         cell.dataset.probability=String(v);
         if (i===best) cell.className="winning";
@@ -85,11 +88,12 @@
   function draw() {
     if (!results) return;
     const scope=filter.value;
-    const keys=scope==="main" ? main : paperMethods.keys(scope) ?? Object.keys(results).filter(k=>{
+    const keys=scope==="main" ? main : scope==="entropy" ? entropyModels : paperMethods.keys(scope) ?? Object.keys(results).filter(k=>{
       if (scope==="all") return true;
       const clf=k.split("|")[1];
-      return scope==="knn" ? ["KNN","3-NN"].includes(clf) :
-        clf==={project:"3-NN",forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
+      if (scope==="project") return ["1-NN","3-NN"].includes(clf);
+      return scope==="knn" ? ["KNN","1-NN","3-NN"].includes(clf) :
+        clf==={forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
     });
     const {table,votes}=probabilityTable(keys);
     $("scan-title").textContent=votes.includes(keys.length) ? "All "+keys.length+" predict "+classes[votes.indexOf(keys.length)].toLowerCase() :
@@ -101,6 +105,9 @@
       $("sample-score").hidden=false;
     }
     $("predictions").replaceChildren(table);
+    $("caution").textContent=(keys.some(k=>k.endsWith("|1-NN")) ?
+      "A 1-NN vote shows the closest training slice’s label. It does not measure certainty. " : "") +
+      "Class probabilities are uncalibrated. Agreement does not establish a diagnosis.";
     $("loading").hidden=true;
     filter.hidden=$("caution").hidden=false;
   }
@@ -193,11 +200,11 @@
       if (current!==active) return;
       $("filename").textContent=sample ? "Dataset label · "+sample.dataset.sample : f.name;
       $("dimensions").textContent=image.width+" × "+image.height+" source · 512 × 512 preview";
-      $("scan-title").textContent="Comparing 36 configurations";
+      $("scan-title").textContent="Comparing 38 configurations";
       $("scan-progress").textContent="Checking image quality…";
       $("loading").removeAttribute("value");
       $("loading").hidden=view.hidden=false;
-      worker=new Worker("scan-worker.js");
+      worker=new Worker("scan-worker.js?v=2");
       worker.onerror=()=>{if(current===active)fail("The analysis worker could not start. Reload the page and try again.");};
       worker.onmessage=({data})=>{
         if(current!==active || !running) return;

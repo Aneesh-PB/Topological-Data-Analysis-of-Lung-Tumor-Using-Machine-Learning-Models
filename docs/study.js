@@ -16,14 +16,11 @@ for (let i = 0; i < 16; i++) {
 }
 if (window.CT_STUDY) {
   const results = window.CT_STUDY.holdout.results;
-  const best = [...results].sort((a,b) => b.macro_f1 - a.macro_f1)[0];
-  const optimized = results.find(r => r.method === "combined");
-  const development = window.CT_STUDY.hybrid_cv.tuning.pooled.models;
-  const lead = Object.entries(development).sort((a,b) => b[1].macro_f1-a[1].macro_f1)[0][0];
-  $("overview").textContent = best.method === "texture" && lead === "combined" ?
-    "The optimized hybrid led in grouped validation. On the shared test set, texture alone led all " +
-      results.length + " configurations, with " + best.correct + " correct predictions versus " +
-      optimized.correct + " for the optimized hybrid." :
+  const result = key => results.find(r => r.method === key && (key !== "direct" || r.classifier === "KNN"));
+  $("overview").textContent = result("entropy_hybrid") ?
+    "On " + window.CT_STUDY.held_out + " held-out images, the original direct entropy model classified " +
+      result("direct").correct + " correctly, the direct entropy profile " + result("entropy_profile").correct +
+      ", the entropy hybrid " + result("entropy_hybrid").correct + " and the CNN " + result("cnn").correct + "." :
     "Explore " + results.length + " configurations on the same held-out images, alongside grouped validation and published results.";
   const download = $("download");
   download.disabled = false;

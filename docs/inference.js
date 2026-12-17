@@ -168,8 +168,10 @@ function profileVotes(data, profile, hybrid) {
   return votes;
 }
 
-function infer(data, values, pixels, progress=()=>{}) {
+function infer(data, values, pixels, progress=()=>{}, required=null) {
   const result={};
+  // The offline parity test still exercises the full bundle when no list is supplied.
+  const wanted=(method,clf)=>!required || required.includes(method+"|"+clf);
   const insert=(method,clf,prob)=>{
     if(!prob.every(v=>v>=0 && v<=1 && Number.isFinite(v)) || Math.abs(sum(prob)-1)>1e-5)
       throw Error("Invalid model probabilities");
@@ -179,28 +181,37 @@ function infer(data, values, pixels, progress=()=>{}) {
   const hand=handcrafted(pixels), all=texture(values,pixels);
   progress(14,"Computing cubical persistence");
   const {direct,profile}=cubicalFeatures(values,pixels,all);
-  progress(31,"Building the grid point cloud");
-  gridFeatures(values,all);
-  const paper={hand,direct,...layers(pixels,[500,800,1000,2000,3000],
+  const useGrid=wanted("whole_ripser","3-NN");
+  if(useGrid) {
+    progress(31,"Building the grid point cloud");
+    gridFeatures(values,all);
+  }
+  // The hybrid distance uses the 3,000-point layer profile even when another cap wins.
+  const caps=[500,800,1000,2000,3000].filter(n=>n===3000 || !required ||
+    required.some(k=>k.startsWith("layer_"+n+"|")));
+  const paper={hand,direct,...layers(pixels,caps,
     i=>progress(38+Math.round(i/256*47),"Computing layer-wise persistence"))};
   const hybrid=standardize([...data.hybrid.names.slice(0,126).map(name=>all[name]),...paper.layer_3000],data.hybrid);
-  const grid=standardize(data.grid.names.map(name=>all[name]),data.grid);
+  const grid=useGrid ? standardize(data.grid.names.map(name=>all[name]),data.grid) : null;
   progress(86,"Comparing model predictions");
   const [profileVote,hybridVote]=profileVotes(data,profile,hybrid);
-  insert("entropy_profile","1-NN",profileVote);
-  insert("entropy_hybrid","1-NN",hybridVote);
+  if(wanted("entropy_profile","1-NN")) insert("entropy_profile","1-NN",profileVote);
+  if(wanted("entropy_hybrid","1-NN")) insert("entropy_hybrid","1-NN",hybridVote);
   for(const [key,spec] of Object.entries(data.project)){
+    if(!wanted(key,"3-NN")) continue;
     const isGrid=key==="whole_ripser";
     insert(key,"3-NN",neighbors(isGrid?grid:hybrid,isGrid?data.grid:data.hybrid,data.labels,spec));
   }
   for(const [key,model] of Object.entries(data.paper)) {
+    if(required && !required.some(k=>k.startsWith(key+"|"))) continue;
     const x=standardize(paper[key],model);
-    insert(key,"KNN",neighbors(x,model,data.labels));
-    insert(key,"Random Forest",trees(x,model.forest));
-    insert(key,"SVM",svc(x,model));
-    insert(key,"XGBoost",trees(x,model.boost));
+    if(wanted(key,"KNN")) insert(key,"KNN",neighbors(x,model,data.labels));
+    if(wanted(key,"Random Forest")) insert(key,"Random Forest",trees(x,model.forest));
+    if(wanted(key,"SVM")) insert(key,"SVM",svc(x,model));
+    if(wanted(key,"XGBoost")) insert(key,"XGBoost",trees(x,model.boost));
   }
   progress(95,"Running the convolutional network");
-  insert("cnn","CNN",convolutional(pixels,data.cnn));
+  if(wanted("cnn","CNN")) insert("cnn","CNN",convolutional(pixels,data.cnn));
+  if(required?.some(k=>!result[k])) throw Error("A selected model is unavailable. Reload the page.");
   return result;
 }

@@ -3,15 +3,7 @@
   const file=$("file"), drop=$("drop"), filter=$("scan-filter"), view=$("scan-view");
   const canvas=$("preview"), context=canvas.getContext("2d");
   const classes=["Benign","Malignant","Normal"];
-  const names={
-    texture:"Texture alone", hybrid:"Original hybrid", combined:"Optimized hybrid",
-    entropy_profile:"Direct entropy profile", entropy_hybrid:"Entropy hybrid",
-    selection:"Selection only", weighting:"Weighting only", whole_cubical:"Cubical + texture",
-    whole_ripser:"Grid Ripser + texture", direct:"Direct entropy", hand:"Handcrafted features", cnn:"CNN"
-  };
-  const entropyModels=["direct|KNN","entropy_profile|1-NN","entropy_hybrid|1-NN","cnn|CNN"];
-  const main=["entropy_profile|1-NN","entropy_hybrid|1-NN","texture|3-NN","hybrid|3-NN","combined|3-NN","whole_cubical|3-NN","whole_ripser|3-NN",
-              "layer_3000|KNN","hand|Random Forest","direct|KNN","cnn|CNN"];
+  const required = [...new Set([...modelGroups.main, ...modelGroups.paper])];
   const samples=[...document.querySelectorAll("#samples [data-sample]")];
   let worker, active=0, running=false, results=null, selected=null, request=null;
 
@@ -51,8 +43,7 @@
   }
   function modelHeading(key) {
     const [method,clf]=key.split("|");
-    const label=names[method] || "Layer-wise Ripser · "+Number(method.slice(6)).toLocaleString("en-US");
-    const th=make("th",label);
+    const th=make("th",methodName(method));
     th.scope="row";
     th.append(make("small",method==="cnn" ? "100 × 100 input" : clf==="1-NN" ? "1-NN · single vote" : clf));
     return th;
@@ -87,14 +78,7 @@
   }
   function draw() {
     if (!results) return;
-    const scope=filter.value;
-    const keys=scope==="main" ? main : scope==="entropy" ? entropyModels : paperMethods.keys(scope) ?? Object.keys(results).filter(k=>{
-      if (scope==="all") return true;
-      const clf=k.split("|")[1];
-      if (scope==="project") return ["1-NN","3-NN"].includes(clf);
-      return scope==="knn" ? ["KNN","1-NN","3-NN"].includes(clf) :
-        clf==={forest:"Random Forest",boost:"XGBoost",svm:"SVM"}[scope];
-    });
+    const keys=modelGroups[filter.value];
     const {table,votes}=probabilityTable(keys);
     $("scan-title").textContent=votes.includes(keys.length) ? "All "+keys.length+" predict "+classes[votes.indexOf(keys.length)].toLowerCase() :
       "The displayed models disagree";
@@ -200,11 +184,11 @@
       if (current!==active) return;
       $("filename").textContent=sample ? "Dataset label · "+sample.dataset.sample : f.name;
       $("dimensions").textContent=image.width+" × "+image.height+" source · 512 × 512 preview";
-      $("scan-title").textContent="Comparing 38 configurations";
+      $("scan-title").textContent="Comparing the leading models";
       $("scan-progress").textContent="Checking image quality…";
       $("loading").removeAttribute("value");
       $("loading").hidden=view.hidden=false;
-      worker=new Worker("scan-worker.js?v=2");
+      worker=new Worker("scan-worker.js?v=3");
       worker.onerror=()=>{if(current===active)fail("The analysis worker could not start. Reload the page and try again.");};
       worker.onmessage=({data})=>{
         if(current!==active || !running) return;
@@ -230,7 +214,7 @@
           paperMethods.setScan(probabilityTable, selected?.dataset.sample);
         }
       };
-      worker.postMessage(image,[image.gray.buffer]);
+      worker.postMessage({...image,required},[image.gray.buffer]);
     } catch (e) {
       if(current===active) fail(sample ? "Could not load the sample. Check your connection or try another slice." :
         e instanceof DOMException ? "Cannot decode this image. Choose a valid 8-bit JPEG or PNG." : e.message);
@@ -241,10 +225,8 @@
   file.onchange=()=>analyze(file.files);
   $("reset").onclick=()=>{const previous=selected; clear(); (previous||$("choose")).focus();};
   filter.onchange=draw;
-  $("paper-try").onclick=()=>{
-    filter.value=$("paper-group").value;
-    draw();
-  };
+  $("paper-try").onclick=()=>{filter.value="paper"; draw();};
+  $("try-best").onclick=()=>{filter.value="main"; draw();};
   drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag");};
   drop.ondragleave=()=>drop.classList.remove("drag");
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");analyze(e.dataTransfer.files);};

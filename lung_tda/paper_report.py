@@ -54,7 +54,7 @@ def reference():
 
 
 def export_report(out, rows, test, results, outputs, models, checks, sensitivity, history, radius=RADIUS,
-                  *, hybrid_cv=None, holdout=None, entropy_study=None):
+                  *, hybrid_cv=None, holdout=None, entropy_study=None, matched_cv=None):
     """Publish completed results last. The browser reads no file paths or labels of individual scans."""
     if len(results) != 29 or len(outputs) != 29:
         raise ValueError("Expected 28 classical models plus the CNN")
@@ -107,6 +107,8 @@ def export_report(out, rows, test, results, outputs, models, checks, sensitivity
                     "entropy_hybrid": {"columns": 1024 + 512 + 30}}
         report["holdout"] = {**holdout, "settings": settings, "results": holdout["results"] + extra}
         report["entropy_cv"] = entropy_study["cv"]
+    if matched_cv is not None:
+        report["matched_cv"] = matched_cv
     with tempfile.NamedTemporaryFile(dir=out, suffix=".json", mode="w", encoding="utf-8", delete=False) as tmp:
         json.dump(report, tmp, indent=2, allow_nan=False)
     Path(tmp.name).replace(out / "comparison.json")
@@ -118,8 +120,9 @@ def export_frontend(directory, report):
     keys = ("development", "held_out", "unique_test", "classes", "doi", "radius",
             "representatives", "published", "knn_cv", "hybrid_cv", "holdout")
     public = {k: report[k] for k in keys}
-    if "entropy_cv" in report:
-        public["entropy_cv"] = report["entropy_cv"]
+    for key in ("entropy_cv", "matched_cv"):
+        if key in report:
+            public[key] = report[key]
     payload = json.dumps(public, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "results.js").write_text(

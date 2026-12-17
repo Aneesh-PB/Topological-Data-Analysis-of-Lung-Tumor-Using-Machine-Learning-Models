@@ -7,15 +7,15 @@
   <meta name="description" content="Compare lung CT classification using direct entropy profiles, point clouds, texture and a convolutional network. Explore grouped validation and held-out results.">
   <title>Lung CT · Method comparison</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="methods.css">
-  <link rel="stylesheet" href="study.css?v=2">
+  <link rel="stylesheet" href="methods.css?v=2">
+  <link rel="stylesheet" href="study.css?v=3">
   <link rel="stylesheet" href="scan.css?v=3">
-  <link rel="stylesheet" href="paper.css">
-  <script defer src="results.js?v=2"></script>
-  <script defer src="study.js?v=2"></script>
-  <script defer src="methods.js?v=3"></script>
-  <script defer src="paper.js"></script>
-  <script defer src="scan.js?v=4"></script>
+  <link rel="stylesheet" href="paper.css?v=2">
+  <script defer src="results.js?v=3"></script>
+  <script defer src="study.js?v=3"></script>
+  <script defer src="methods.js?v=4"></script>
+  <script defer src="paper.js?v=2"></script>
+  <script defer src="scan.js?v=5"></script>
 </head>
 <body>
   <main>
@@ -32,7 +32,7 @@
         <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-width="2"/>
         </svg>
-        Results CSV
+        All results CSV
       </button>
     </header>
     <div class="intro">
@@ -42,9 +42,8 @@
         <p id="overview">Comparing topology, texture and a convolutional network across three classes.</p>
         <nav aria-label="Study sections">
           <a href="#scan">Try a CT</a>
+          <a href="#methods">Best by method</a>
           <a href="#paper-methods">Methods from the paper</a>
-          <a href="#entropy">Entropy vs CNN</a>
-          <a href="#methods">Full study</a>
         </nav>
       </div>
       <svg class="terrain" viewBox="0 0 300 145" aria-hidden="true" id="contours"></svg>
@@ -105,17 +104,8 @@
           <div class="scan-title">
             <div><h3 id="scan-title" aria-live="polite">Analyzing image…</h3><p id="scan-progress" role="status"></p></div>
             <select aria-label="Models to compare on this CT" id="scan-filter" hidden>
-              <option value="main">Main comparisons</option>
-              <option value="entropy">Entropy vs CNN</option>
-              <option value="all">All 38 configurations</option>
-              <option value="project">Nine project pipelines</option>
-              <option value="paper">Four paper representatives</option>
-              <option value="paperAll">Paper · 17 test configurations</option>
-              <option value="paperKnn">Paper · 5 KNN point limits</option>
-              <option value="knn">K-nearest neighbors</option>
-              <option value="forest">Random Forest</option>
-              <option value="svm">SVM</option>
-              <option value="boost">XGBoost</option>
+              <option value="main">Best by method</option>
+              <option value="paper">Best in the paper</option>
             </select>
           </div>
           <progress id="loading" max="100" aria-label="Prediction progress"></progress>
@@ -131,6 +121,28 @@
         <span class="sample-credit">Sample slices adapted from <a href="https://doi.org/10.17632/bhmdr45bh2.4" target="_blank" rel="noopener noreferrer">IQ-OTH/NCCD</a> by H. Alyasriy and M. AL-Huseiny · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
       </div>
     </section>
+    <section id="methods" aria-labelledby="method-heading">
+      <div class="method-body">
+        <div class="method-info">
+          <div>
+            <h2 id="method-heading">Best model in each family</h2>
+            <p id="method-summary"></p>
+          </div>
+          <div class="method-tabs" role="group" aria-label="Comparison view">
+            <button type="button" data-view="local" aria-pressed="true">Overview</button>
+            <button type="button" data-view="classes" aria-pressed="false">By class</button>
+            <button type="button" data-view="folds" aria-pressed="false">CV folds</button>
+          </div>
+        </div>
+        <div id="method-table" role="region" aria-labelledby="method-heading" tabindex="0"></div>
+        <p id="method-note" aria-live="polite"></p>
+        <noscript>This comparison needs JavaScript. The notebook also contains the complete tables.</noscript>
+      </div>
+      <div class="method-foot">
+        <span>Exploratory image-level results · Patient overlap unknown</span>
+        <a id="try-best" href="#scan">Compare these models on a CT ↑</a>
+      </div>
+    </section>
     <section id="paper-methods" aria-labelledby="paper-heading">
       <div class="paper-head">
         <div>
@@ -143,47 +155,12 @@
         </div>
       </div>
       <div class="paper-body">
-        <div class="paper-controls">
-          <p id="paper-context" aria-live="polite"></p>
-          <select id="paper-group" aria-label="Methods reported in the paper">
-            <option value="paper">4 main methods · Table 14</option>
-            <option value="paperAll">17 test configurations</option>
-            <option value="paperKnn">5 KNN point limits · Table 9</option>
-          </select>
-        </div>
+        <p id="paper-context" aria-live="polite"></p>
         <div id="paper-table"></div>
         <div id="paper-predictions" class="probabilities" hidden></div>
         <p id="paper-note"></p>
         <a href="#scan" id="paper-try" hidden>Choose a sample or upload a CT ↑</a>
         <noscript>Enable JavaScript to see the comparison.</noscript>
-      </div>
-    </section>
-    <section id="methods" aria-label="Method comparison">
-      <div class="method-head">
-        <div class="method-tabs" role="group" aria-label="Comparison view">
-          <button data-view="local" aria-pressed="true">Held-out results</button>
-          <button id="entropy" data-view="entropy" aria-pressed="false">Entropy vs CNN</button>
-          <button id="hybrid" data-view="hybrid" aria-pressed="false">Hybrid vs texture</button>
-          <button id="tuning" data-view="tuning" aria-pressed="false">Feature tuning</button>
-          <button data-view="folds" aria-pressed="false">Sampling CV</button>
-          <button data-view="paper" aria-pressed="false">Published results</button>
-        </div>
-      </div>
-      <div class="method-body">
-        <div class="method-info">
-          <div><h3 id="method-heading" aria-live="polite">Loading comparison…</h3><p id="method-summary"></p></div>
-          <label id="method-filter" hidden>Show
-            <select id="method-choice" aria-label="Configurations to show"></select>
-          </label>
-        </div>
-        <div id="method-table" role="region" aria-labelledby="method-heading" tabindex="0"></div>
-        <div id="hybrid-detail" hidden></div>
-        <p id="method-note"></p>
-        <noscript>This comparison needs JavaScript. The notebook also contains the complete tables.</noscript>
-      </div>
-      <div class="method-foot">
-        <span>Exploratory research only · Image-level evaluation</span>
-        <a href="https://doi.org/10.3390/appliedmath6060095" target="_blank" rel="noopener noreferrer">Jose et al. · AppliedMath 2026 ↗</a>
       </div>
     </section>
   </main>

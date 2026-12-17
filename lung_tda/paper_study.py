@@ -130,6 +130,32 @@ def scores(y, probabilities):
             "classes": {name: details[name] for name in LABELS}}
 
 
+def matched_cv(matrices, y, groups, folds):
+    """Score layer KNNs and the handcrafted forest on the project's three outer folds."""
+    y, groups, folds = map(np.asarray, (y, groups, folds))
+    if set(folds) != {0, 1, 2} or len(folds) != len(y) or len(groups) != len(y):
+        raise ValueError("Expected three aligned development folds")
+    configurations = [("hand", "Random Forest")] + [(f"layer_{cap}", "KNN") for cap in CAPS]
+    output = {}
+    for method, classifier in configurations:
+        x = matrices[method]
+        if len(x) != len(y):
+            raise ValueError("Use only development rows")
+        predictions = np.empty((len(y), 3))
+        per_fold = []
+        for fold in range(3):
+            tr, va = folds != fold, folds == fold
+            if set(groups[tr]) & set(groups[va]):
+                raise ValueError("Identical slices cross the development split")
+            model = make_classifier(classifier, method).fit(x[tr], y[tr])
+            predictions[va] = model.predict_proba(x[va])
+            per_fold.append(scores(y[va], predictions[va]))
+        metrics = [scores(y, predictions), *per_fold]
+        output[method + "|" + classifier] = [
+            {name: m[name] for name in ("accuracy", "macro_f1", "correct")} for m in metrics]
+    return output
+
+
 def knn_checks(matrices, y, groups):
     """Five-fold grouped KNN scores and a development-only split sensitivity analysis."""
     from sklearn.model_selection import GroupShuffleSplit

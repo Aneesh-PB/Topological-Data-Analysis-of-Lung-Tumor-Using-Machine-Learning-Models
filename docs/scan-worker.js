@@ -1,5 +1,5 @@
 "use strict";
-importScripts("topology.js?v=2","features.js","inference.js?v=2");
+importScripts("topology.js?v=2","features.js","inference.js?v=3");
 
 const progress=(value,text)=>postMessage({type:"progress",value,text});
 
@@ -16,12 +16,12 @@ async function loadModels(){
   return models;
 }
 
-self.onmessage=async ({data:{gray,width,height}})=>{
+self.onmessage=async ({data:{gray,width,height,required}})=>{
   try {
     const {values,pixels}=normalize(gray,width,height);
     postMessage({type:"preview",pixels});
     const data=await loadModels();
-    const result=infer(data,values,pixels,progress);
+    const result=infer(data,values,pixels,progress,required);
     postMessage({type:"results",result});
   } catch (error) {
     postMessage({type:"error",message:error.message || "Cannot analyze the image."});

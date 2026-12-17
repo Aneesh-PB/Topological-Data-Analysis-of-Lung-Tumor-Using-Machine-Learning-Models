@@ -5,9 +5,9 @@ How much does persistent homology add to whole-slice texture features? This stud
 ## Explore the study
 
 - **[Executed notebook](Lung_CT_Method_Comparison.ipynb)** covers preprocessing, point clouds, cubical persistence, entropy, model training, grouped validation and held-out evaluation. Sections 6E and 9C evaluate the entropy extensions, including a check on distinct slices. Section 9B preserves the original 36-model comparison.
-- **[Entropy vs CNN](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#entropy)** compares the original direct entropy model, two project extensions and the CNN on the same development folds and held-out images.
+- **[Best by method](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#methods)** shows one leader each for hybrids, texture, direct entropy, layer-wise entropy, handcrafted features and CNN. The dashboard ranks by held-out macro-F1, breaking ties by accuracy. **By class** shows recall and **CV folds** shows the same six models on three grouped development folds.
 - **[Interactive comparison](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/)** runs on GitHub Pages. Use **Upload CT image** to preview one slice and compare predictions. The study tables below it also work without a scan. The CSV download contains aggregate test scores.
-- **[Methods from the paper](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#paper-methods)** shows the four methods in Table 14 of Jose et al. Switch to the 17 test configurations in Tables 6–8, 12 and 13 or the five KNN point limits from Table 9. Published and local scores appear in separate columns. The KNN comparison uses five-fold estimates on development data.
+- **[Methods from the paper](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#paper-methods)** shows the highest published accuracy in each of the four families in Tables 6–8, 12 and 13, breaking ties by published F1. Local scores use the same method, classifier and point limit as the published row.
 
 Choose **CT predictions** in this section to see only the selected paper methods on the current sample or upload. Predictions come from the locally trained adaptations. The authors’ published scores never enter the prediction calculation.
 
@@ -15,7 +15,7 @@ Choose **CT predictions** in this section to see only the selected paper methods
 
 Select **Benign**, **Malignant** or **Normal** under [Try a sample](https://aneesh-pb.github.io/Topological-Data-Analysis-of-Lung-Tumor-Using-Machine-Learning-Models/#samples) to run the models without a file. Each example uses the same preprocessing, feature extraction and inference as an upload. The dataset label appears below the preview with the number of displayed predictions that match it. Changing the filter updates that count. These examples illustrate individual decisions and cannot estimate performance.
 
-The three 512 × 512 JPEGs in `docs/samples/` come from the quality-screened test partition. They use the project's background-processed versions of the IQ-OTH/NCCD images. We renamed the copies and preserved their pixels. The model worker receives pixels and image dimensions only.
+The three 512 × 512 JPEGs in `docs/samples/` come from the quality-screened test partition. They use the project's background-processed versions of the IQ-OTH/NCCD images. We renamed the copies and preserved their pixels. The model worker receives pixels, dimensions and the list of selected models. It never receives the sample’s label.
 
 **Sample attribution.** Hamdalla Alyasriy and Muayed AL-Huseiny, [The IQ-OTH/NCCD lung cancer dataset, version 4](https://doi.org/10.17632/bhmdr45bh2.4), Mendeley Data, 2023. The examples are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Related studies include [Al-Yasriy et al. (2020)](https://doi.org/10.1088/1757-899X/928/2/022035) and [Kareem et al. (2021)](https://doi.org/10.11591/ijeecs.v21.i3.pp1731-1738).
 
@@ -23,7 +23,7 @@ The three 512 × 512 JPEGs in `docs/samples/` come from the quality-screened tes
 
 Select or drag in an opaque, single-frame 8-bit JPEG or PNG, at least 512 pixels on both sides, up to 16 megapixels and 20 MiB. DICOM and volumetric files are unsupported. Use an exported whole CT slice. The quality checks screen resolution, contrast, noise, blur and missing signal. They cannot confirm an image is a lung CT.
 
-The page runs preprocessing and inference inside a browser worker. Image pixels, filenames and predictions stay on the device. The first analysis fetches approximately 21 MB of model data from GitHub Pages. The preview shows the normalized whole slice. Choose **All 38 configurations** to see each prediction. The main view shows eleven comparisons. The two 1-NN extensions show the single closest neighbor’s vote. All other rows show class probabilities. **Cancel** stops the computation and **Clear** removes the image and results.
+The page runs preprocessing and inference inside a browser worker. Image pixels, filenames and predictions stay on the device. The first analysis fetches approximately 21 MB of model data from GitHub Pages. The preview shows the normalized whole slice. Choose **Best by method** for the six local leaders or **Best in the paper** for the four published leaders. The same models are used for every scan. The two 1-NN extensions show the single closest neighbor’s vote. All other rows show class probabilities. **Cancel** stops the computation and **Clear** removes the image and results.
 
 Scores are uncalibrated. Models share data and can agree on an incorrect prediction. Browser image decoding and numerical rounding can differ across platforms. This is a research demonstration with no clinical use.
 
@@ -33,20 +33,16 @@ For local use, [download the comparison branch](https://github.com/Aneesh-PB/Top
 
 ## Results on the same 193 images
 
-| Method | Correct | Accuracy | Macro-F1 |
+| Family leader | Correct | Accuracy | Macro-F1 |
 | --- | ---: | ---: | ---: |
 | Entropy hybrid, 1-NN | 190 | 98.45% | 98.12% |
-| Texture alone | 189 | 97.93% | 96.41% |
+| Texture alone, 3-NN | 189 | 97.93% | 96.41% |
 | Direct entropy profile, 1-NN | 188 | 97.41% | 95.27% |
-| Original hybrid | 187 | 96.89% | 94.38% |
-| Optimized hybrid | 186 | 96.37% | 93.11% |
-| Selection only | 186 | 96.37% | 92.88% |
-| Weighting only | 185 | 95.85% | 92.46% |
-| Cubical TDA + texture | 184 | 95.34% | 91.48% |
 | Layer-wise entropy, 1,000 points, KNN | 184 | 95.34% | 91.48% |
 | CNN | 184 | 95.34% | 90.89% |
-| Grid Ripser + texture | 175 | 90.67% | 82.35% |
-| Direct entropy, 7-NN | 151 | 78.24% | 59.17% |
+| Handcrafted features, Random Forest | 182 | 94.30% | 89.05% |
+
+The hybrid family includes models that combine topology and texture. The direct family includes both global and multiscale entropy. All point limits compete within one layer-wise family. The rankings summarize previously evaluated models and use test scores to choose the displayed rows. The downloadable CSV retains all 38 configurations.
 
 ### Why direct entropy changed
 
@@ -72,7 +68,7 @@ The original hybrid joins 30 texture, 96 cubical and 512 layer-wise features. Gr
 - Three outer folds and three inner folds evaluated the tuning procedure. Final settings used only development data. Macro-F1 gives each class equal weight. In the exported CSV, `corrected`, `regressed` and `both_wrong` count changed decisions when switching from the listed method to the optimized hybrid.
 - This is exploratory, image-level research. The same test set informed earlier comparisons. Without patient identifiers, slices from a patient may occur in multiple partitions. Clinical use would require independent patient-level validation.
 
-The paper-style models adapt [Jose et al. (2026), *Layer-Wise Persistent Entropy of CT Scan Point Clouds for Lung Tumor Classification*](https://doi.org/10.3390/appliedmath6060095). The **Published results** tab displays the authors’ figures separately because preprocessing, cohort, sampling and metric definitions differ.
+The paper-style models adapt [Jose et al. (2026), *Layer-Wise Persistent Entropy of CT Scan Point Clouds for Lung Tumor Classification*](https://doi.org/10.3390/appliedmath6060095). The **Methods from the paper** section displays the authors’ figures separately because preprocessing, cohort, sampling and metric definitions differ.
 
 ## Reproduce the analysis
 

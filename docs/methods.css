@@ -1,20 +1,12 @@
-.intro-actions {display:flex; align-items:center; gap:18px; flex-wrap:wrap-reverse}
-.intro-actions a, #methods a {color:var(--teal); font-weight:600; text-underline-offset:4px; font-size:.88rem}
-.intro-actions a {white-space:nowrap; text-decoration:none}
-.intro-actions a:hover {text-decoration:underline}
-#methods {margin-bottom:28px; scroll-margin:20px}
-.method-head, .method-info, .method-foot {display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
-.method-head {padding:18px 22px; border-bottom:1px solid var(--line)}
-.method-head h2 {font-size:1.32rem; letter-spacing:-.035em}
+#methods {margin-bottom:22px; scroll-margin:20px}
+.method-info, .method-foot {display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
 .method-tabs {display:flex; padding:4px; border-radius:8px; background:#eff2ed; gap:2px}
 .method-tabs button {border:0; padding:7px 12px; background:none; color:var(--muted); font-size:.85rem; font-weight:600; border-radius:5px}
 .method-tabs button:hover {background:#e0e7de}
-.method-tabs button[aria-pressed=true] {background:#263b32; color:white}
+.method-tabs button[aria-pressed=true] {background:#154d41; color:white}
 .method-body {padding:22px}
-.method-info h3 {font-size:1.04rem; letter-spacing:-.015em; overflow-wrap:anywhere}
-#methods p, .method-foot, #method-filter {font-size:.86rem; color:var(--muted); overflow-wrap:anywhere}
+#methods p, .method-foot {font-size:.86rem; color:var(--muted); overflow-wrap:anywhere}
 #methods p:not(:empty) {margin-top:5px}
-#method-filter select {font:inherit; color:var(--ink); padding:8px; border:1px solid #cad3cb; border-radius:6px; margin-left:7px; background:white}
 #method-table {overflow-x:auto; margin:18px 0; scrollbar-color:#abb9b1 #f1f4f0}
 #method-table:empty {display:none}
 #method-table table {width:100%; border-collapse:separate; border-spacing:0; white-space:nowrap; font-size:.87rem; text-align:right; font-variant-numeric:tabular-nums}
@@ -25,67 +17,35 @@
 #method-table tbody tr>* {background:white}
 #method-table tbody tr:hover>* {background:#f8faf6}
 #method-table small {display:block; color:var(--muted); font-size:.8rem; margin-top:2px; font-weight:400}
-#method-table strong {color:var(--teal)}
 .study-bar {margin-left:auto; min-width:74px; max-width:165px}
 .study-bar.strong {color:#265d4e; font-weight:650}
 .study-bar span, .study-bar i {display:block; height:5px; border-radius:4px}
 .study-bar span {margin-top:5px; background:#e9eee7}
 .study-bar i {background:#a2b6ac}
-.study-bar.strong i {background:#39836d}
+.study-bar.strong i {background:#1b8065}
 .method-foot {padding:14px 22px; border-top:1px solid var(--line); background:#fafbf8}
-#hybrid,#tuning {scroll-margin-top:100px}
-.hybrid-changes small {display:block; color:var(--muted); margin-top:12px}
-.tuning-settings {margin-bottom:15px; border-block:1px solid var(--line); padding:12px 0; font-size:.88rem}
-.tuning-settings summary {cursor:pointer; color:var(--teal); font-weight:600}
-.tuning-settings>div {margin:12px 0 0; padding:0 12px; border-left:3px solid #cad3cb}
-#method-table [data-view="tuning"] tbody tr:first-child>* {background:#f2f7f0}
-#method-table [data-view="hybrid"] tbody tr:first-child>* {background:#f0f6f0; font-weight:650}
-.hybrid-changes {margin:16px 0; padding:16px 18px; background:#f4f6f2; border-radius:8px}
-.hybrid-counts {display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:9px}
-.hybrid-counts div {display:flex; gap:4px 14px; align-items:baseline; flex-wrap:wrap}
-.hybrid-counts strong {font-weight:600; font-size:.88rem}
-.hybrid-counts span {font-variant-numeric:tabular-nums; font-size:.95rem; white-space:nowrap}
-#methods .hybrid-changes p + p {margin-top:12px}
-.holdout label {display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.94rem; font-weight:600}
-#holdout-control {max-width:100%; min-width:0; font:inherit; font-size:.87rem; padding:7px 9px; color:var(--ink); background:white; border:1px solid #b8c9bc; border-radius:6px}
-#methods .holdout p + p {margin-top:2px}
-.holdout .hybrid-counts {border-top:1px solid var(--line); padding-top:10px}
-.holdout [aria-live] {margin-top:12px}
-#method-table [data-view="local"] tbody tr:first-child>* {background:#f4f9f3}
+#methods a {color:var(--teal); font-weight:600; text-underline-offset:4px}
+#method-heading {font-size:1.25rem; letter-spacing:-.03em; line-height:1.3; margin:0}
+#method-table tbody tr:first-child>* {background:#f2f8f5}
+#method-table tbody tr:first-child>th {color:#145944}
+#method-note {line-height:1.55}
 @media(max-width:900px) {
-  .method-tabs {display:grid; grid-template-columns:1fr 1fr; width:100%}
-  .method-tabs button {padding:8px 4px}
-  .intro-actions {gap:10px}
-  .intro-actions a {font-size:.8rem}
-  #method-table tr>:first-child {white-space:normal; min-width:128px; max-width:146px; border-right:1px solid #e2e8e1}
+  #method-table tr>:first-child {white-space:normal; min-width:140px; max-width:164px; border-right:1px solid #e2e8e1}
+  #method-table :is(th,td) {padding-inline:7px}
 }
 @media(max-width:680px) {
-  .method-head,.method-body,.method-foot {padding:15px}
-  #method-table :is(th,td) {padding:10px 7px; font-size:.8rem}
-  .method-tabs button {font-size:.8rem}
-  .intro-actions {width:100%; justify-content:space-between; flex-direction:row-reverse}
-  .method-info {align-items:start; flex-direction:column}
-  .method-foot a {font-size:.79rem}
-  .study-bar {min-width:62px}
-  #method-filter select {max-width:64vw}
-}
-@media(max-width:680px) {
+  .method-body,.method-foot {padding:15px}
+  .method-tabs {width:100%}
+  .method-tabs button {font-size:.8rem; flex:1; padding:8px 2px}
   #method-table table {white-space:normal}
   #method-table thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   #method-table :is(table,tbody) {display:block}
-  #method-table tbody tr {display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:1px solid var(--line); padding-bottom:8px}
-  #method-table tbody tr>:first-child {background:#f1f5ef; position:static; max-width:none; grid-column:1/-1; border:0}
-  #method-table tbody td {display:flex; flex-direction:column; align-items:flex-start; border:0; padding:8px 6px; text-align:left}
-  #method-table tbody td::before {content:attr(data-column); color:var(--muted); font-size:.72rem; margin-bottom:3px}
-  #method-table [data-view="scan"] tr>:first-child {grid-column:1/3; display:flex; align-items:center}
-  #method-table [data-view="scan"] td:nth-child(2) {background:#f1f5ef; align-items:flex-end; justify-content:center}
-  #method-table [data-view="folds"] tbody tr {grid-template-columns:repeat(2, minmax(0,1fr))}
-  #method-table [data-view="folds"] tbody th::after {content:" points per layer"}
+  #method-table tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--line); padding-bottom:8px}
+  #method-table tbody tr:has(td:nth-child(5):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #method-table tbody tr:first-child {background:#f2f8f5}
+  #method-table tbody tr>:first-child {background:#edf3ee; position:static; max-width:none; grid-column:1/-1; border:0; padding:9px}
+  #method-table tbody td {display:flex; flex-direction:column; align-items:flex-start; border:0; padding:8px 6px; text-align:left; font-size:.81rem}
+  #method-table tbody td::before {content:attr(data-column); color:var(--muted); font-size:.72rem; margin-bottom:4px}
   #method-table .study-bar {width:100%; min-width:0; margin:0}
-  #method-table small {display:block; margin:1px 0 0}
-  #method-table [data-view="hybrid"] td::before {min-height:2.8em}
-  #method-table [data-view="tuning"] th small {display:inline; margin-left:9px}
-  #method-table [data-view="hybrid"] tbody th small {display:inline; margin-left:10px}
-  .hybrid-counts {grid-template-columns:1fr; gap:5px}
-  .hybrid-counts div {justify-content:space-between}
+  #method-table td small {font-size:.73rem}
 }

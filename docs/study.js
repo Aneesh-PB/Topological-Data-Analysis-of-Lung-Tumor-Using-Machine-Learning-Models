@@ -2,6 +2,39 @@
 const $ = id => document.getElementById(id);
 const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 
+// Use the same configuration for the aggregate table and every CT, regardless of its label.
+const modelKey = row => row.method + "|" + row.classifier;
+const modelFamily = method => {
+  if (method.startsWith("layer_")) return "layer";
+  if (["direct", "entropy_profile"].includes(method)) return "direct";
+  if (["texture", "hand", "cnn"].includes(method)) return method;
+  if (["hybrid", "combined", "selection", "weighting", "whole_cubical", "whole_ripser",
+       "entropy_hybrid"].includes(method)) return "hybrid";
+  throw Error("Unclassified method: " + method);
+};
+function bestInFamily(rows, primary, secondary) {
+  const sorted = [...rows].sort((a,b) => b[primary] - a[primary] || b[secondary] - a[secondary] ||
+    modelKey(a).localeCompare(modelKey(b)));
+  const leaders = new Map();
+  for (const row of sorted) {
+    const family = modelFamily(row.method);
+    if (!leaders.has(family)) leaders.set(family, row);
+  }
+  return [...leaders.values()];
+}
+const study = window.CT_STUDY;
+const leaders = bestInFamily(study.holdout.results, "macro_f1", "accuracy");
+const paperLeaders = bestInFamily(study.published, "accuracy", "f1");
+const modelGroups = {main: leaders.map(modelKey), paper: paperLeaders.map(modelKey)};
+const methodName = method => {
+  if (method.startsWith("layer_")) return "Layer-wise entropy · " + Number(method.slice(6)).toLocaleString("en-US") + " points";
+  return {texture:"Texture alone", hybrid:"Original hybrid", combined:"Optimized hybrid",
+    entropy_profile:"Direct entropy profile", entropy_hybrid:"Entropy hybrid",
+    selection:"Selection only", weighting:"Weighting only", whole_cubical:"Cubical + texture",
+    whole_ripser:"Grid Ripser + texture", direct:"Direct image entropy", hand:"Handcrafted features",
+    cnn:"CNN"}[method];
+};
+
 // Decorative sampled curves, independent of patient data.
 const svg = $("contours");
 for (let i = 0; i < 16; i++) {
@@ -16,12 +49,10 @@ for (let i = 0; i < 16; i++) {
 }
 if (window.CT_STUDY) {
   const results = window.CT_STUDY.holdout.results;
-  const result = key => results.find(r => r.method === key && (key !== "direct" || r.classifier === "KNN"));
-  $("overview").textContent = result("entropy_hybrid") ?
-    "On " + window.CT_STUDY.held_out + " held-out images, the original direct entropy model classified " +
-      result("direct").correct + " correctly, the direct entropy profile " + result("entropy_profile").correct +
-      ", the entropy hybrid " + result("entropy_hybrid").correct + " and the CNN " + result("cnn").correct + "." :
-    "Explore " + results.length + " configurations on the same held-out images, alongside grouped validation and published results.";
+  const top = leaders[0];
+  $("overview").textContent = "Compare the top model in each of " + leaders.length + " families. " +
+    methodName(top.method) + " led on macro-F1, with " + top.correct + " of " + study.held_out +
+    " held-out images classified correctly.";
   const download = $("download");
   download.disabled = false;
   download.onclick = () => {
